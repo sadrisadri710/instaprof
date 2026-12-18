@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Search</string>
+    <string name="search_hint">Username, profile or post link</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_intro">Type a username, or paste a profile, post or Reel link.</string>
+    <string name="search_result_username">Account: \@%1$s</string>
+    <string name="search_result_post">Post link (code %1$s)</string>
+    <string name="search_result_reel">Reel link (code %1$s)</string>
+    <string name="search_result_owner">Shared by \@%1$s</string>
+    <string name="search_result_story">Story link from \@%1$s</string>
+    <string name="search_story_note">Other people\'s stories can\'t be viewed through Instagram\'s official API. Profins will look up the account\'s public profile instead.</string>
+    <string name="search_invalid">This doesn\'t look like an Instagram username or link.</string>
+    <string name="search_pending_note">Looking up public business and creator accounts (Business Discovery) is added in the next stage.</string>
+</resources>

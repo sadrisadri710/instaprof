@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="downloads_title">İndirilenler</string>
+    <string name="downloads_tab_stories">Hikâyeler</string>
+    <string name="downloads_tab_reels">Reels</string>
+    <string name="downloads_tab_photos">Fotoğraflar</string>
+    <string name="downloads_tab_videos">Videolar</string>
+    <string name="downloads_tab_highlights">Öne Çıkanlar</string>
+    <string name="downloads_empty_title">Henüz kayıt yok: %1$s</string>
+    <string name="downloads_empty_body">Kaydedilen medya telefon galerisinde Pictures/Profins ve Movies/Profins klasörlerinde tutulur.</string>
+</resources>

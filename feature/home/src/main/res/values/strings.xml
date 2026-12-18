@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting">Welcome back</string>
+    <string name="home_title">Profins</string>
+    <string name="home_search_placeholder">Username or link</string>
+    <string name="home_connected_as">Connected as \@%1$s</string>
+    <string name="home_connected_page">Facebook Page: %1$s</string>
+    <string name="home_connect_title">Connect your professional account</string>
+    <string name="home_connect_body">Archive your own posts, Reels and stories and follow public business and creator accounts.</string>
+    <string name="home_connect_action">Connect</string>
+    <string name="home_favorites">Favourites</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_favorites_empty">Accounts you add to favourites will appear here.</string>
+    <string name="home_recent_downloads">Recent downloads</string>
+    <string name="home_downloads_empty_title">Nothing saved yet</string>
+    <string name="home_downloads_empty_body">Media you save will appear here and in your phone\'s gallery.</string>
+</resources>

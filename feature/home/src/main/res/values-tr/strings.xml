@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting">Tekrar hoş geldin</string>
+    <string name="home_title">Profins</string>
+    <string name="home_search_placeholder">Kullanıcı adı veya bağlantı</string>
+    <string name="home_connected_as">\@%1$s olarak bağlı</string>
+    <string name="home_connected_page">Facebook Sayfası: %1$s</string>
+    <string name="home_connect_title">Profesyonel hesabını bağla</string>
+    <string name="home_connect_body">Kendi gönderilerini, Reels videolarını ve hikâyelerini arşivle; herkese açık işletme ve içerik üreticisi hesaplarını takip et.</string>
+    <string name="home_connect_action">Bağlan</string>
+    <string name="home_favorites">Favoriler</string>
+    <string name="home_see_all">Tümü</string>
+    <string name="home_favorites_empty">Favorilere eklediğin hesaplar burada görünür.</string>
+    <string name="home_recent_downloads">Son indirilenler</string>
+    <string name="home_downloads_empty_title">Henüz kayıt yok</string>
+    <string name="home_downloads_empty_body">Kaydettiğin medya burada ve telefonunun galerisinde görünür.</string>
+</resources>

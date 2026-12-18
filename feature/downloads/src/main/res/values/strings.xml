@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_tab_stories">Stories</string>
+    <string name="downloads_tab_reels">Reels</string>
+    <string name="downloads_tab_photos">Photos</string>
+    <string name="downloads_tab_videos">Videos</string>
+    <string name="downloads_tab_highlights">Highlights</string>
+    <string name="downloads_empty_title">No %1$s saved yet</string>
+    <string name="downloads_empty_body">Saved media is kept in your phone\'s gallery under Pictures/Profins and Movies/Profins.</string>
+</resources>

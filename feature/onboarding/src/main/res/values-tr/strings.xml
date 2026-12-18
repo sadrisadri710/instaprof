@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_page1_title">Instagram arşivin</string>
+    <string name="onboarding_page1_body">Profesyonel hesabının gönderilerini, Reels videolarını ve aktif hikâyelerini tam kalitede yedekle, tek bir galeride düzenli tut.</string>
+    <string name="onboarding_page2_title">Profins neleri yapamaz</string>
+    <string name="onboarding_page2_body">Profins yalnızca Instagram\'ın resmi API\'sini kullanır. Başkalarının hikâyelerini ve öne çıkanlarını gösteremez, özel hesaplara asla erişmez.</string>
+    <string name="onboarding_page3_title">Şifren Meta\'da kalır</string>
+    <string name="onboarding_page3_body">Girişi Meta\'nın kendi sayfasında yaparsın. Profins şifreni hiç görmez, analitik toplamaz ve erişim anahtarını bu cihazda şifreli saklar.</string>
+    <string name="onboarding_connect">Facebook ile bağlan</string>
+    <string name="onboarding_skip">Şimdilik atla</string>
+    <string name="onboarding_next">İleri</string>
+    <string name="onboarding_requirement">Bir Facebook Sayfasına bağlı Instagram İşletme veya İçerik Üreticisi hesabı gerekir.</string>
+    <string name="onboarding_connecting">Hesabın bağlanıyor…</string>
+    <string name="onboarding_error_title">Bağlanılamadı</string>
+    <string name="onboarding_error_dismiss">Tamam</string>
+    <string name="auth_error_not_configured">Bu sürüm henüz bir Meta uygulamasına bağlı değil. Derleme ayarlarına Meta App ID ve token servisi adresini ekleyin.</string>
+    <string name="auth_error_cancelled">Giriş iptal edildi. İstediğin zaman tekrar deneyebilirsin.</string>
+    <string name="auth_error_state">Giriş bağlantısının süresi doldu veya eşleşmedi. Lütfen yeniden başla.</string>
+    <string name="auth_error_invalid_code">Meta girişi kabul etmedi. Lütfen tekrar dene.</string>
+    <string name="auth_error_network">İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="auth_error_unknown">Bir şeyler ters gitti. Lütfen tekrar dene.</string>
+    <string name="auth_error_no_pro_title">Profesyonel Instagram hesabı bulunamadı</string>
+    <string name="auth_error_no_pro_body">Profins, bir Facebook Sayfasına bağlı Instagram İşletme veya İçerik Üreticisi hesaplarıyla çalışır. Geçiş ücretsizdir:</string>
+    <string name="auth_error_no_pro_step1">1. Instagram\'da Ayarlar → Hesap türü ve araçlar → Profesyonel hesaba geç\'i aç.</string>
+    <string name="auth_error_no_pro_step2">2. İçerik üreticisi veya İşletme\'yi seç.</string>
+    <string name="auth_error_no_pro_step3">3. Hesabı bir Facebook Sayfasına bağla (Hesaplar Merkezi), sonra tekrar bağlan.</string>
+    <string name="onboarding_browser_missing">Meta giriş sayfasını açacak bir tarayıcı bulunamadı.</string>
+</resources>

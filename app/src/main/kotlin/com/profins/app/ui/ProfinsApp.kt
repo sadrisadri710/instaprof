@@ -1,0 +1,136 @@
+package com.profins.app.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.profins.app.MainUiState
+import com.profins.app.MainViewModel
+import com.profins.app.R
+import com.profins.app.navigation.TopLevelDestination
+import com.profins.core.domain.model.LoginProgress
+import com.profins.feature.downloads.downloadsScreen
+import com.profins.feature.favorites.FavoritesRoute
+import com.profins.feature.favorites.favoritesScreen
+import com.profins.feature.home.HomeRoute
+import com.profins.feature.home.homeScreen
+import com.profins.feature.onboarding.AuthErrorDialog
+import com.profins.feature.onboarding.OnboardingEntry
+import com.profins.feature.onboarding.openLoginPage
+import com.profins.feature.search.SearchRoute
+import com.profins.feature.search.searchScreen
+import com.profins.feature.settings.LegalRoute
+import com.profins.feature.settings.settingsScreens
+
+@Composable
+fun ProfinsApp(state: MainUiState.Ready, viewModel: MainViewModel, appVersion: String) {
+    val context = LocalContext.current
+    val browserMissing = stringResource(R.string.browser_missing)
+    val progress by viewModel.loginProgress.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.openLoginEvents.collect { url -> openLoginPage(context, url, browserMissing) }
+    }
+
+    AnimatedContent(
+        targetState = state.showOnboarding,
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        label = "rootContent",
+    ) { onboarding ->
+        if (onboarding) {
+            OnboardingEntry()
+        } else {
+            MainScaffold(appVersion = appVersion, onConnect = viewModel::connect)
+            val failed = progress as? LoginProgress.Failed
+            if (failed != null) AuthErrorDialog(failed.error, viewModel::dismissLoginError)
+        }
+    }
+
+    if (progress is LoginProgress.InProgress && !state.showOnboarding) {
+        Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
+            LinearProgressIndicator(Modifier.fillMaxWidth().testTag("loginProgress"))
+        }
+    }
+}
+
+@Composable
+private fun MainScaffold(appVersion: String, onConnect: () -> Unit) {
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val destination = backStack?.destination
+    val showBottomBar = destination?.hasRoute(LegalRoute::class) != true
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar {
+                    TopLevelDestination.entries.forEach { item ->
+                        val selected = destination?.hierarchy?.any { it.hasRoute(item.routeClass) } == true
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { navController.navigateToTopLevel(item) },
+                            icon = { Icon(if (selected) item.selectedIcon else item.icon, contentDescription = null) },
+                            label = { Text(stringResource(item.label)) },
+                            modifier = Modifier.testTag("nav_${item.name}"),
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(navController = navController, startDestination = HomeRoute) {
+            homeScreen(
+                contentPadding = padding,
+                onSearchClick = { navController.navigateToTopLevel(TopLevelDestination.SEARCH) },
+                onConnectClick = onConnect,
+                onFavoritesClick = { navController.navigateToTopLevel(TopLevelDestination.FAVORITES) },
+            )
+            searchScreen(padding)
+            favoritesScreen(padding)
+            downloadsScreen(padding)
+            settingsScreens(
+                appVersion = appVersion,
+                contentPadding = padding,
+                onConnectClick = onConnect,
+                onOpenLegal = { navController.navigate(LegalRoute(it)) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+    }
+}
+
+private fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

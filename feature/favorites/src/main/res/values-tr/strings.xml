@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_title">Favoriler</string>
+    <string name="favorites_empty_title">Henüz favori yok</string>
+    <string name="favorites_empty_body">Arama\'dan bir hesap bul ve yeni gönderilerden haberdar olmak için favorilere ekle.</string>
+    <string name="favorites_remove">%1$s hesabını kaldır</string>
+    <string name="favorites_notifications_on">Bildirimler açık</string>
+    <string name="favorites_notifications_off">Bildirimler kapalı</string>
+</resources>

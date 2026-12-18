@@ -1,0 +1,51 @@
+# Profins
+
+Instagram profesyonel hesapları için medya arşivi ve takip uygulaması (Android).
+Kod adı: Instaprof. Yalnızca Meta'nın resmi Instagram API'lerini kullanır; scraping, oturum
+taklidi veya şifre isteme yoktur.
+
+## Yapı
+
+| Modül | Görev |
+| --- | --- |
+| `app` | Giriş noktası, splash, navigasyon, derin bağlantı (`profins://auth/callback`) |
+| `core:domain` | Saf Kotlin modeller, repository arayüzleri, use case'ler, bağlantı çözümleyici |
+| `core:data` | Repository uygulamaları, şifreli oturum deposu (Tink + Android Keystore), DataStore |
+| `core:network` | Retrofit: Profins token servisi ve Meta Graph API |
+| `core:database` | Room (favoriler) |
+| `core:designsystem` | Tema (açık/koyu, dinamik renk), renkler, ortak Compose bileşenleri |
+| `feature:*` | onboarding, home, search, favorites, downloads, settings |
+| `backend/` | FastAPI token servisi (bkz. `backend/README.md`) |
+
+Teknolojiler: Kotlin, Jetpack Compose (Material 3), MVVM + Clean Architecture, Hilt, Room,
+DataStore, Retrofit/OkHttp, kotlinx.serialization, Coil 3, Navigation Compose (tip güvenli rotalar).
+
+## Giriş akışı
+
+1. Uygulama tek kullanımlık bir `state` üretir ve resmi Facebook Login sayfasını Custom Tabs ile açar.
+2. Kullanıcı Meta'nın sayfasında giriş yapar; Meta `<backend>/auth/callback` adresine döner.
+3. Backend kodu dokunmadan `profins://auth/callback?code&state` adresine yönlendirir.
+4. Uygulama `state`'i doğrular (tek kullanımlık, 10 dk), kodu `POST /auth/exchange` ile ~60 günlük
+   token'a çevirir, `GET /me/accounts` ile bağlı Instagram profesyonel hesabını bulur.
+5. Token yalnızca cihazda, AES-256-GCM ile şifreli saklanır; yedeklemeye dahil edilmez. Son 7 günde
+   `POST /auth/refresh` ile yenilenir.
+
+## Yapılandırma
+
+`local.properties` (depoya eklenmez) veya ortam değişkenleri:
+
+```properties
+profins.metaAppId=META_APP_ID           # PROFINS_META_APP_ID
+profins.backendUrl=https://api.alan.com/ # PROFINS_BACKEND_URL
+profins.graphApiVersion=v24.0           # PROFINS_GRAPH_API_VERSION
+```
+
+Bu değerler boşken uygulama açılır ve gezinilebilir; "Facebook ile bağlan" yapılandırma eksik
+mesajı gösterir. Meta App Secret yalnızca backend ortamında durur.
+
+## Derleme ve test
+
+```bash
+./gradlew assembleDebug testDebugUnitTest :core:domain:test
+cd backend && pip install -r requirements-dev.txt && pytest
+```
