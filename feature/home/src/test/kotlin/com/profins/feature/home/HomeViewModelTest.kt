@@ -67,7 +67,7 @@ class HomeViewModelTest {
         override suspend fun retry(id: Long) = Unit
         override suspend fun delete(id: Long, deleteFile: Boolean) = Unit
         override suspend fun importShared(uris: List<String>) = ImportResult(0, 0)
-        override suspend fun clearHistory() = Unit
+        override suspend fun clearHistory(deleteFiles: Boolean) = Unit
     }
 
     private val recentRepo = object : com.profins.core.domain.repository.RecentProfilesRepository {

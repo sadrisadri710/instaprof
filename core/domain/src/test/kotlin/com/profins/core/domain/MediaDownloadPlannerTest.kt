@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class MediaDownloadPlannerTest {
@@ -91,7 +93,7 @@ class MediaDownloadPlannerTest {
             override suspend fun retry(id: Long) = Unit
             override suspend fun delete(id: Long, deleteFile: Boolean) = Unit
             override suspend fun importShared(uris: List<String>) = ImportResult(0, 0)
-            override suspend fun clearHistory() = Unit
+            override suspend fun clearHistory(deleteFiles: Boolean) = Unit
         }
         val summary = DownloadMediaUseCase(repo)(
             listOf(
@@ -107,4 +109,12 @@ class MediaDownloadPlannerTest {
         1, "m", "original", MediaType.IMAGE, MediaCategory.PHOTOS,
         com.profins.core.domain.model.DownloadStatus.COMPLETED, "a", null, 0, null, "content://1", null, 0, null,
     )
+
+    @Test
+    fun `only https sources are planned`() {
+        assertTrue(MediaDownloadPlanner.isSafeUrl("https://scontent.cdninstagram.com/a.jpg"))
+        assertFalse(MediaDownloadPlanner.isSafeUrl("http://scontent.cdninstagram.com/a.jpg"))
+        assertFalse(MediaDownloadPlanner.isSafeUrl("file:///data/data/com.profins.app/x"))
+        assertFalse(MediaDownloadPlanner.isSafeUrl("content://com.profins.app/x"))
+    }
 }

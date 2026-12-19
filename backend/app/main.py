@@ -5,6 +5,8 @@ Hiçbir token, medya veya kullanıcı verisi saklanmaz.
 """
 
 import hashlib
+import time
+from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -24,10 +26,76 @@ from .signed_request import InvalidSignedRequest, parse_signed_request
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     async with httpx.AsyncClient() as client:
         app.state.http = client
+        app.state.limiter = RateLimiter()
         yield
 
 
-app = FastAPI(title="Profins Token Service", version="0.1.0", lifespan=lifespan)
+# Belgeleme uçları kapalı: bu servis yalnızca uygulamanın kullandığı birkaç uç sunar.
+app = FastAPI(
+    title="Profins Token Service",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
+
+MAX_BODY_BYTES = 16 * 1024
+
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+}
+
+
+@app.middleware("http")
+async def harden(request: Request, call_next):
+    length = request.headers.get("content-length")
+    if length is not None and (not length.isdigit() or int(length) > MAX_BODY_BYTES):
+        return JSONResponse(status_code=413, content={"detail": "İstek çok büyük"})
+    response = await call_next(request)
+    for name, value in SECURITY_HEADERS.items():
+        response.headers.setdefault(name, value)
+    if request.url.path.startswith("/auth/"):
+        # Token içeren yanıtlar hiçbir önbellekte tutulmamalı.
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+class RateLimiter:
+    """Bellek içi kayan pencere. Tek örnekli küçük servis için yeterli; birden çok örnekte her biri ayrı sayar."""
+
+    def __init__(self) -> None:
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def allow(self, key: str, limit: int, window: float = 60.0, now: float | None = None) -> bool:
+        if limit <= 0:
+            return True
+        now = time.monotonic() if now is None else now
+        hits = self._hits[key]
+        while hits and now - hits[0] >= window:
+            hits.popleft()
+        if len(hits) >= limit:
+            return False
+        hits.append(now)
+        return True
+
+
+def client_ip(request: Request, settings: Settings) -> str:
+    if settings.trust_forwarded_for:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def rate_limit(request: Request, settings: Annotated[Settings, Depends(get_settings)]) -> None:
+    limiter: RateLimiter = request.app.state.limiter
+    if not limiter.allow(client_ip(request, settings), settings.rate_limit_per_minute):
+        raise HTTPException(status_code=429, detail="Çok fazla istek; biraz sonra tekrar dene")
 
 
 def get_meta_client(
@@ -68,10 +136,10 @@ async def health(settings: Annotated[Settings, Depends(get_settings)]) -> dict:
 @app.get("/auth/callback")
 async def auth_callback(
     settings: Annotated[Settings, Depends(get_settings)],
-    code: str | None = None,
-    state: str | None = None,
-    error: str | None = None,
-    error_reason: str | None = None,
+    code: Annotated[str | None, Query(max_length=2048)] = None,
+    state: Annotated[str | None, Query(max_length=256)] = None,
+    error: Annotated[str | None, Query(max_length=256)] = None,
+    error_reason: Annotated[str | None, Query(max_length=256)] = None,
 ) -> RedirectResponse:
     """Meta girişten sonra buraya döner; kodu hiç kullanmadan uygulamanın derin bağlantısına aktarır."""
     params: dict[str, str] = {}
@@ -84,7 +152,7 @@ async def auth_callback(
     return RedirectResponse(f"{settings.app_redirect_uri}?{urlencode(params)}", status_code=302)
 
 
-@app.post("/auth/exchange", response_model=TokenResponse)
+@app.post("/auth/exchange", response_model=TokenResponse, dependencies=[Depends(rate_limit)])
 async def exchange(
     body: ExchangeRequest, meta: Annotated[MetaClient, Depends(get_meta_client)]
 ) -> TokenResponse:
@@ -92,7 +160,7 @@ async def exchange(
     return TokenResponse(**token.__dict__)
 
 
-@app.post("/auth/refresh", response_model=TokenResponse)
+@app.post("/auth/refresh", response_model=TokenResponse, dependencies=[Depends(rate_limit)])
 async def refresh(
     body: RefreshRequest, meta: Annotated[MetaClient, Depends(get_meta_client)]
 ) -> TokenResponse:

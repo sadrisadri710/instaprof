@@ -150,8 +150,12 @@ class DownloadRepositoryImpl @Inject constructor(
         ImportResult(imported, skipped)
     }
 
-    override suspend fun clearHistory() {
+    override suspend fun clearHistory(deleteFiles: Boolean) {
         scheduler.cancelAll()
+        if (deleteFiles) {
+            // Yalnızca Profins'in kaydettiği dosyalar; kullanıcının diğer fotoğraflarına dokunulmaz.
+            dao.getAll().mapNotNull { it.localUri }.distinct().forEach { saver.delete(it) }
+        }
         dao.deleteAll()
     }
 

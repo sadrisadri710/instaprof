@@ -112,9 +112,18 @@ class DownloadRepositoryImplTest {
     fun `clear history cancels work and keeps files`() = runTest {
         repo.importShared(listOf("content://share/1"))
         repo.enqueue(request)
-        repo.clearHistory()
+        repo.clearHistory(deleteFiles = false)
         assertTrue(scheduler.cancelledAll)
         assertTrue(repo.downloads.first().isEmpty())
         assertEquals(1, saver.files.size)
+    }
+
+    @Test
+    fun `clear history can also delete saved files`() = runTest {
+        repo.importShared(listOf("content://share/1", "content://share/2"))
+        assertEquals(2, saver.files.size)
+        repo.clearHistory(deleteFiles = true)
+        assertTrue(saver.files.isEmpty())
+        assertTrue(repo.downloads.first().isEmpty())
     }
 }

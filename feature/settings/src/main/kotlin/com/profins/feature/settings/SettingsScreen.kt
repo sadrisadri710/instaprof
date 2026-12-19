@@ -2,6 +2,7 @@ package com.profins.feature.settings
 
 import android.os.Build
 import android.widget.Toast
+import coil3.SingletonImageLoader
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,11 +15,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -73,7 +76,14 @@ fun SettingsEntry(
     val context = LocalContext.current
     val clearedMessage = stringResource(R.string.settings_cleared)
     LaunchedEffect(viewModel) {
-        viewModel.dataCleared.collect { Toast.makeText(context, clearedMessage, Toast.LENGTH_SHORT).show() }
+        viewModel.dataCleared.collect {
+            // Görsel önbelleğinde profil ve gönderi küçük resimleri kalmasın.
+            SingletonImageLoader.get(context).let { loader ->
+                loader.memoryCache?.clear()
+                loader.diskCache?.clear()
+            }
+            Toast.makeText(context, clearedMessage, Toast.LENGTH_SHORT).show()
+        }
     }
     SettingsScreen(
         state = state,
@@ -103,10 +113,11 @@ fun SettingsScreen(
     onStoryArchiveChange: (Boolean) -> Unit = {},
     onConnectClick: () -> Unit,
     onSignOut: () -> Unit,
-    onDeleteAll: () -> Unit,
+    onDeleteAll: (deleteFiles: Boolean) -> Unit,
     onOpenLegal: (LegalDocument) -> Unit,
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var deleteFiles by rememberSaveable { mutableStateOf(false) }
     val itemColors = ListItemDefaults.colors(containerColor = Color.Transparent)
 
     Column(
@@ -256,9 +267,25 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.settings_clear_all_confirm_title)) },
-            text = { Text(stringResource(R.string.settings_clear_all_confirm_body)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.settings_clear_all_confirm_body))
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = Spacing.md)
+                            .toggleable(value = deleteFiles, role = Role.Checkbox) { deleteFiles = it }
+                            .testTag("deleteFiles"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = deleteFiles, onCheckedChange = null)
+                        Spacer(Modifier.width(Spacing.sm))
+                        Text(stringResource(R.string.settings_clear_all_files), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDeleteAll() }, modifier = Modifier.testTag("confirmDelete")) {
+                TextButton(onClick = { confirmDelete = false; onDeleteAll(deleteFiles) }, modifier = Modifier.testTag("confirmDelete")) {
                     Text(stringResource(R.string.settings_delete), color = MaterialTheme.colorScheme.error)
                 }
             },

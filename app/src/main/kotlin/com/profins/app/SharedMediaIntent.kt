@@ -6,7 +6,11 @@ import androidx.core.content.IntentCompat
 
 /** ACTION_SEND / ACTION_SEND_MULTIPLE ile gelen fotoğraf ve video adresleri. */
 object SharedMediaIntent {
-    fun uris(intent: Intent?): List<Uri> {
+    /**
+     * [ownPackage] verilirse uygulamanın kendi sağlayıcılarına işaret eden adresler reddedilir:
+     * kötü niyetli bir uygulama, Profins'in özel dosyalarını galeriye kopyalatmaya çalışabilir.
+     */
+    fun uris(intent: Intent?, ownPackage: String? = null): List<Uri> {
         if (intent == null) return emptyList()
         val type = intent.type.orEmpty()
         if (!type.startsWith("image/") && !type.startsWith("video/") && type != "*/*") return emptyList()
@@ -15,6 +19,8 @@ object SharedMediaIntent {
             Intent.ACTION_SEND_MULTIPLE ->
                 IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
             else -> emptyList()
-        }.filter { it.scheme == "content" }
+        }.filter { uri ->
+            uri.scheme == "content" && (ownPackage == null || uri.authority?.startsWith(ownPackage) != true)
+        }
     }
 }

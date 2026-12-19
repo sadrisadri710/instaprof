@@ -49,7 +49,7 @@ class DownloadsViewModelTest {
         override suspend fun retry(id: Long) { calls += "retry$id" }
         override suspend fun delete(id: Long, deleteFile: Boolean) { calls += "delete$id:$deleteFile" }
         override suspend fun importShared(uris: List<String>) = ImportResult(0, 0)
-        override suspend fun clearHistory() = Unit
+        override suspend fun clearHistory(deleteFiles: Boolean) = Unit
     }
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

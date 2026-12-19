@@ -43,7 +43,7 @@ class SettingsScreenTest {
                     onSignOut = { signedOut = true },
                     onMagnetIntervalChange = { magnet = it },
                     onStoryArchiveChange = { archive = it },
-                    onDeleteAll = { deleted = true },
+                    onDeleteAll = { deleted = it },
                     onOpenLegal = {},
                 )
             }
@@ -58,6 +58,7 @@ class SettingsScreenTest {
         compose.onNodeWithTag("storyArchive").performScrollTo().performClick()
         assertEquals(true, archive)
         compose.onNodeWithTag("clearAll").performScrollTo().performClick()
+        compose.onNodeWithTag("deleteFiles").performClick()
         compose.onNodeWithTag("confirmDelete").performClick()
         assertTrue(deleted)
     }

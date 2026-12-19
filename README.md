@@ -52,6 +52,10 @@ DataStore, Retrofit/OkHttp, kotlinx.serialization, Coil 3, Navigation Compose (t
 - `StoryArchiveWorker` (6 saatte bir, isteğe bağlı): kendi aktif hikâyelerini "Hikâyeler" klasörüne kaydeder.
 - İşler ağ (Yalnızca Wi-Fi ayarına uyar), pil ve depolama kısıtlarıyla çalışır; çıkışta ve "Tüm verileri sil"de kaldırılır.
 
+## Güvenlik
+
+Güvenlik denetimi, dışa açık girdiler ve senaryo testleri: [docs/SECURITY.md](docs/SECURITY.md).
+
 ## Yapılandırma
 
 `local.properties` (depoya eklenmez) veya ortam değişkenleri:

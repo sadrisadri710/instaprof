@@ -16,6 +16,8 @@ import com.profins.core.domain.model.InstagramMedia
 import com.profins.core.domain.model.InstagramProfile
 import com.profins.core.domain.model.MediaKind
 import com.profins.core.domain.model.MediaProductType
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -110,5 +112,21 @@ class ProfileScreenTest {
         compose.onNodeWithText("1 seçili").assertIsDisplayed()
         compose.onNodeWithTag("downloadSelected").performClick()
         assertTrue(downloaded)
+    }
+
+    @Test
+    fun `offline error offers retry and session expiry offers reconnect`() {
+        var retried = false
+        var state by androidx.compose.runtime.mutableStateOf(ProfileUiState("nasa", loading = false, error = InstagramError.Network))
+        compose.setContent {
+            ProfinsTheme(dynamicColor = false) { ProfileScreen(state, false, ProfileActions(onRetry = { retried = true })) }
+        }
+        compose.onNodeWithText("İnternet bağlantısı yok.").assertIsDisplayed()
+        compose.onNodeWithTag("retry").performClick()
+        assertTrue(retried)
+
+        state = ProfileUiState("nasa", loading = false, error = InstagramError.SessionExpired)
+        compose.onNodeWithText("Facebook ile bağlan").assertIsDisplayed()
+        compose.onNodeWithTag("retry").assertDoesNotExist()
     }
 }

@@ -167,3 +167,46 @@ def test_deauthorize(client):
     assert ok.status_code == 200
     bad = client.post("/meta/deauthorize", data={"signed_request": "garbage"})
     assert bad.status_code == 400
+
+
+def test_security_headers_and_no_store(client):
+    response = client.post("/auth/refresh", json={"access_token": "tok"})
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["referrer-policy"] == "no-referrer"
+    assert client.get("/docs").status_code == 404
+    assert client.get("/openapi.json").status_code == 404
+
+
+def test_oversized_body_is_rejected(client):
+    response = client.post("/auth/exchange", content=b"x" * 20_000, headers={"content-type": "application/json"})
+    assert response.status_code == 413
+
+
+def test_callback_rejects_huge_params(client):
+    response = client.get("/auth/callback", params={"state": "s" * 300}, follow_redirects=False)
+    assert response.status_code == 422
+
+
+def test_rate_limit_per_ip(graph):
+    s = settings(rate_limit_per_minute=2)
+    http = httpx.AsyncClient(transport=httpx.MockTransport(graph))
+    app.dependency_overrides[get_settings] = lambda: s
+    app.dependency_overrides[get_meta_client] = lambda: MetaClient(s, http)
+    try:
+        with TestClient(app) as c:
+            codes = [c.post("/auth/refresh", json={"access_token": "t"}).status_code for _ in range(3)]
+    finally:
+        app.dependency_overrides.clear()
+    assert codes == [200, 200, 429]
+
+
+def test_rate_limiter_window():
+    from app.main import RateLimiter
+
+    limiter = RateLimiter()
+    assert limiter.allow("ip", 1, now=0.0)
+    assert not limiter.allow("ip", 1, now=30.0)
+    assert limiter.allow("ip", 1, now=61.0)
+    assert limiter.allow("other", 1, now=30.0)
+    assert limiter.allow("ip", 0, now=61.0)

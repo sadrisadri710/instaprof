@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
         viewModel.handleIntentData(intent?.data)
         viewModel.openProfileFromNotification(intent?.getStringExtra(MagnetNotifier.EXTRA_OPEN_PROFILE))
         intent?.removeExtra(MagnetNotifier.EXTRA_OPEN_PROFILE)
-        val shared = SharedMediaIntent.uris(intent)
+        val shared = SharedMediaIntent.uris(intent, ownPackage = packageName)
         if (shared.isEmpty()) return
         val needsLegacyPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED

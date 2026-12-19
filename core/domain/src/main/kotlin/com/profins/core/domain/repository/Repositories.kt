@@ -96,8 +96,8 @@ interface DownloadRepository {
     /** Android paylaşım menüsünden gelen content:// adreslerini galeriye kopyalar. */
     suspend fun importShared(uris: List<String>): ImportResult
 
-    /** Yalnızca indirme geçmişini siler; galerideki dosyalar kalır. */
-    suspend fun clearHistory()
+    /** İndirme geçmişini siler. [deleteFiles] true ise Profins'in galeriye kaydettiği dosyalar da silinir. */
+    suspend fun clearHistory(deleteFiles: Boolean)
 }
 
 /** Yalnızca resmi Graph API: kendi profesyonel hesabın ve Business Discovery. */

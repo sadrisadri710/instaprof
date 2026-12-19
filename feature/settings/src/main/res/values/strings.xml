@@ -20,7 +20,8 @@
     <string name="settings_clear_all">Delete all data</string>
     <string name="settings_clear_all_desc">Removes your sign-in, favourites, settings and download history from this device</string>
     <string name="settings_clear_all_confirm_title">Delete all data?</string>
-    <string name="settings_clear_all_confirm_body">You will be signed out and your favourites, settings and download history will be removed. Files already saved to your gallery are kept.</string>
+    <string name="settings_clear_all_confirm_body">You will be signed out and your favourites, settings and download history will be removed. Files already saved to your gallery are kept unless you tick the box below.</string>
+    <string name="settings_clear_all_files">Also delete the files Profins saved to your gallery</string>
     <string name="settings_delete">Delete</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_cleared">All data deleted</string>

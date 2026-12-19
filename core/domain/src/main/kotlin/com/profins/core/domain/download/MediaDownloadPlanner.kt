@@ -20,7 +20,7 @@ object MediaDownloadPlanner {
         if (media.kind == MediaKind.CAROUSEL && media.children.isNotEmpty()) {
             var unavailable = 0
             val requests = media.children.mapIndexedNotNull { index, child ->
-                val url = child.mediaUrl
+                val url = child.mediaUrl?.takeIf(::isSafeUrl)
                 if (url == null) {
                     unavailable++
                     null
@@ -37,13 +37,16 @@ object MediaDownloadPlanner {
             }
             return DownloadPlan(requests, unavailable)
         }
-        val url = media.mediaUrl ?: return DownloadPlan(emptyList(), 1)
+        val url = media.mediaUrl?.takeIf(::isSafeUrl) ?: return DownloadPlan(emptyList(), 1)
         val type = if (media.kind == MediaKind.VIDEO) MediaType.VIDEO else MediaType.IMAGE
         return DownloadPlan(
             listOf(DownloadRequest(media.id, url, type, category(media.productType, type, highlightsAlbum), ownerUsername = owner)),
             0,
         )
     }
+
+    /** Yalnızca HTTPS adresleri indirilir (Graph API CDN adresleri her zaman HTTPS'tir). */
+    fun isSafeUrl(url: String): Boolean = url.startsWith("https://", ignoreCase = true) && url.length > "https://".length
 
     fun category(product: MediaProductType, type: MediaType, highlightsAlbum: Boolean = false): MediaCategory = when {
         highlightsAlbum -> MediaCategory.HIGHLIGHTS

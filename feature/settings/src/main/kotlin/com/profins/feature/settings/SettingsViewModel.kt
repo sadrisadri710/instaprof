@@ -52,8 +52,8 @@ class SettingsViewModel @Inject constructor(
 
     fun signOut() = launch { signOutUseCase() }
 
-    fun deleteAllData() = launch {
-        clearAllData()
+    fun deleteAllData(deleteFiles: Boolean) = launch {
+        clearAllData(deleteDownloadedFiles = deleteFiles)
         clearedEvents.send(Unit)
     }
 

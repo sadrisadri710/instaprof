@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     public_base_url: str = Field(default="http://localhost:8000")
     # Uygulamanın yakaladığı derin bağlantı.
     app_redirect_uri: str = Field(default="profins://auth/callback")
+    # IP başına dakikadaki /auth/exchange ve /auth/refresh isteği; 0 sınırı kapatır.
+    rate_limit_per_minute: int = Field(default=30, ge=0)
+    # Yalnızca güvenilen bir ters vekil (ör. Cloud Run) arkasındaysa X-Forwarded-For okunur.
+    trust_forwarded_for: bool = Field(default=False)
 
     @property
     def oauth_redirect_uri(self) -> str:

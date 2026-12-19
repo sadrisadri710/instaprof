@@ -11,6 +11,9 @@ interface DownloadDao {
     @Query("SELECT * FROM downloads ORDER BY created_at DESC, id DESC")
     fun observeAll(): Flow<List<DownloadEntity>>
 
+    @Query("SELECT * FROM downloads")
+    suspend fun getAll(): List<DownloadEntity>
+
     @Query("SELECT * FROM downloads WHERE id = :id")
     fun observe(id: Long): Flow<DownloadEntity?>
 

@@ -75,7 +75,9 @@ class MainViewModel @Inject constructor(
     val pendingProfile: StateFlow<String?> = profileRequests
 
     fun openProfileFromNotification(username: String?) {
-        if (!username.isNullOrBlank()) profileRequests.value = username
+        // Dışarıdan gelen bir intent de bu alanı doldurabilir: yalnızca geçerli kullanıcı adları kabul edilir.
+        val clean = username?.trim()?.lowercase() ?: return
+        if (USERNAME.matches(clean)) profileRequests.value = clean
     }
 
     fun consumePendingProfile() {
@@ -95,5 +97,9 @@ class MainViewModel @Inject constructor(
             val result = runCatching { downloads.importShared(uris.map(Uri::toString)) }.getOrNull()
             importResults.send(result)
         }
+    }
+
+    private companion object {
+        val USERNAME = Regex("^[a-z0-9._]{1,30}$")
     }
 }

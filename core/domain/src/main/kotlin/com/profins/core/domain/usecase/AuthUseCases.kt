@@ -38,9 +38,9 @@ class ClearAllDataUseCase @Inject constructor(
     private val downloads: DownloadRepository,
     private val recentProfiles: RecentProfilesRepository,
 ) {
-    suspend operator fun invoke() {
+    suspend operator fun invoke(deleteDownloadedFiles: Boolean = false) {
         auth.signOut()
-        downloads.clearHistory()
+        downloads.clearHistory(deleteDownloadedFiles)
         recentProfiles.clear()
         favorites.clear()
         preferences.clear()

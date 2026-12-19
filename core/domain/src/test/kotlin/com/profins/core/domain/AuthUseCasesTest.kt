@@ -88,6 +88,7 @@ class AuthUseCasesTest {
 
     private class FakeDownloads : DownloadRepository {
         var cleared = false
+        var deleteFiles = false
         override val downloads: Flow<List<DownloadItem>> = MutableStateFlow(emptyList())
         override fun observe(id: Long): Flow<DownloadItem?> = MutableStateFlow(null)
         override suspend fun enqueue(request: DownloadRequest): EnqueueResult = error("unused")
@@ -95,7 +96,7 @@ class AuthUseCasesTest {
         override suspend fun retry(id: Long) = Unit
         override suspend fun delete(id: Long, deleteFile: Boolean) = Unit
         override suspend fun importShared(uris: List<String>) = ImportResult(0, 0)
-        override suspend fun clearHistory() { cleared = true }
+        override suspend fun clearHistory(deleteFiles: Boolean) { cleared = true; this.deleteFiles = deleteFiles }
     }
 
     @Test
@@ -110,11 +111,12 @@ class AuthUseCasesTest {
             override suspend fun record(username: String, name: String?, profilePictureUrl: String?) = Unit
             override suspend fun clear() { recentCleared = true }
         }
-        ClearAllDataUseCase(auth, prefs, favorites, downloads, recent)()
+        ClearAllDataUseCase(auth, prefs, favorites, downloads, recent)(deleteDownloadedFiles = true)
         assertTrue(recentCleared)
         assertTrue(auth.signedOut)
         assertTrue(favorites.cleared)
         assertTrue(downloads.cleared)
+        assertTrue(downloads.deleteFiles)
         assertEquals(UserPreferences(), prefs.state.value)
     }
 }

@@ -20,7 +20,8 @@
     <string name="settings_clear_all">Tüm verileri sil</string>
     <string name="settings_clear_all_desc">Girişini, favorilerini, ayarlarını ve indirme geçmişini bu cihazdan kaldırır</string>
     <string name="settings_clear_all_confirm_title">Tüm veriler silinsin mi?</string>
-    <string name="settings_clear_all_confirm_body">Oturumun kapatılır; favorilerin, ayarların ve indirme geçmişin silinir. Galeriye kaydedilmiş dosyalar korunur.</string>
+    <string name="settings_clear_all_confirm_body">Oturumun kapatılır; favorilerin, ayarların ve indirme geçmişin silinir. Galeriye kaydedilmiş dosyalar, aşağıdaki kutuyu işaretlemezsen korunur.</string>
+    <string name="settings_clear_all_files">Profins\'in galeriye kaydettiği dosyaları da sil</string>
     <string name="settings_delete">Sil</string>
     <string name="settings_cancel">Vazgeç</string>
     <string name="settings_cleared">Tüm veriler silindi</string>
