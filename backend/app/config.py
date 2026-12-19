@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     # Uygulamanın yakaladığı derin bağlantı.
     app_redirect_uri: str = Field(default="profins://auth/callback")
     # IP başına dakikadaki /auth/exchange ve /auth/refresh isteği; 0 sınırı kapatır.
+    # Gizlilik politikası sayfasında gösterilecek iletişim adresi (Play ve Meta zorunlu tutar).
+    contact_email: str = Field(default="")
     rate_limit_per_minute: int = Field(default=30, ge=0)
     # Yalnızca güvenilen bir ters vekil (ör. Cloud Run) arkasındaysa X-Forwarded-For okunur.
     trust_forwarded_for: bool = Field(default=False)

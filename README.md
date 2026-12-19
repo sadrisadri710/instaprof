@@ -87,3 +87,11 @@ cd backend && pip install -r requirements-dev.txt && pytest
 
 Gereksinimler: JDK 17+ (CI'da 21), Android SDK platform 37.1 (`compileSdk 37.1`, `targetSdk 36`,
 `minSdk 26`). Sürümler `gradle/libs.versions.toml` içinde (AGP 9.5.3, Kotlin 2.4.21, Gradle 9.9.4).
+
+## Yayın (7. aşama)
+
+- **İmzalama:** release derlemesi yükleme anahtarını `PROFINS_KEYSTORE_FILE`, `PROFINS_KEYSTORE_PASSWORD`, `PROFINS_KEY_ALIAS`, `PROFINS_KEY_PASSWORD` ortam değişkenlerinden ya da (git'e eklenmeyen) `keystore.properties` dosyasından okur. Anahtar yoksa release derlemesi imzasız çıkar. Sürüm: `PROFINS_VERSION_CODE` / `PROFINS_VERSION_NAME`.
+- **CI:** `.github/workflows/release.yml`, `v*` etiketi itildiğinde testleri ve lint'i çalıştırıp imzalı AAB ve APK üretir. Gerekli GitHub secrets: `PROFINS_KEYSTORE_BASE64`, `PROFINS_KEYSTORE_PASSWORD`, `PROFINS_KEY_ALIAS`, `PROFINS_KEY_PASSWORD`.
+- **Yasal sayfalar:** backend `/privacy`, `/terms`, `/data-deletion` adreslerini sunar (`?lang=en` ile İngilizce). Metinlerin kaynağı uygulamanın `strings.xml` dosyalarıdır; değiştirince `python backend/scripts/sync_legal.py` çalıştır. İletişim adresi `PROFINS_CONTACT_EMAIL`.
+- **Mağaza materyalleri:** `docs/release/` (Play metinleri, veri güvenliği formu, Meta App Review notları, ekran görüntüleri, 512 px ikon).
+- **Ekran görüntülerini yeniden üretme:** `./gradlew :app:testDebugUnitTest --tests '*StoreScreenshots*' -Pprofins.screenshots=<klasör>` (örnek veriler kurgusaldır).

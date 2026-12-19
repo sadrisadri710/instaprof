@@ -14,9 +14,10 @@ from urllib.parse import urlencode
 
 import httpx
 from fastapi import Depends, FastAPI, Form, HTTPException, Query, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
+from . import legal
 from .config import Settings, get_settings
 from .meta import MetaClient, MetaError
 from .signed_request import InvalidSignedRequest, parse_signed_request
@@ -47,7 +48,7 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
 }
 
 
@@ -205,3 +206,27 @@ async def deauthorize(
 ) -> dict:
     _verify(signed_request, settings)
     return {"status": "ok"}
+
+
+def _legal_page(page: str, lang: str, settings: Settings) -> HTMLResponse:
+    return HTMLResponse(legal.render(page, lang, settings.contact_email))
+
+
+Lang = Annotated[str, Query(pattern="^(tr|en)$")]
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy(settings: Annotated[Settings, Depends(get_settings)], lang: Lang = "tr") -> HTMLResponse:
+    """Play Console ve Meta panelindeki "Privacy Policy URL"."""
+    return _legal_page("privacy", lang, settings)
+
+
+@app.get("/terms", response_class=HTMLResponse)
+async def terms(settings: Annotated[Settings, Depends(get_settings)], lang: Lang = "tr") -> HTMLResponse:
+    return _legal_page("terms", lang, settings)
+
+
+@app.get("/data-deletion", response_class=HTMLResponse)
+async def data_deletion_page(settings: Annotated[Settings, Depends(get_settings)], lang: Lang = "tr") -> HTMLResponse:
+    """Meta panelindeki "Data Deletion Instructions URL" ve Play veri güvenliği formu için."""
+    return _legal_page("data-deletion", lang, settings)

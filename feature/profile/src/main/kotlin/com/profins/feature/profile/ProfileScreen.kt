@@ -500,7 +500,8 @@ private fun MediaTile(media: InstagramMedia, selected: Boolean, onClick: () -> U
 
 /** API dosyayı vermediyse (telifli ses vb.) indirilemez. Albümde en az bir öğe yeterli. */
 internal fun InstagramMedia.isDownloadable(): Boolean =
-    if (kind == MediaKind.CAROUSEL) children.any { it.mediaUrl != null } else mediaUrl != null
+    // İndirme planıyla aynı kural: albüm öğeleri yoksa albümün kendi adresi kullanılır.
+    if (kind == MediaKind.CAROUSEL && children.isNotEmpty()) children.any { it.mediaUrl != null } else mediaUrl != null
 
 @Composable
 private fun MediaPreviewDialog(media: InstagramMedia, onDismiss: () -> Unit, onDownload: () -> Unit, onOpenUrl: (String) -> Unit) {

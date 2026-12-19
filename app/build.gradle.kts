@@ -1,9 +1,28 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+}
+
+/**
+ * Yükleme (upload) anahtarı depoda tutulmaz. Sırasıyla ortam değişkenleri (CI) veya depoya girmeyen
+ * keystore.properties okunur. Hiçbiri yoksa release derlemesi imzasız çıkar.
+ */
+val signingValues: Map<String, String>? = run {
+    val file = rootProject.file("keystore.properties")
+    val props = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
+    fun value(key: String, env: String) = System.getenv(env)?.takeIf { it.isNotBlank() } ?: props.getProperty(key)
+    val values = mapOf(
+        "storeFile" to value("storeFile", "PROFINS_KEYSTORE_FILE"),
+        "storePassword" to value("storePassword", "PROFINS_KEYSTORE_PASSWORD"),
+        "keyAlias" to value("keyAlias", "PROFINS_KEY_ALIAS"),
+        "keyPassword" to value("keyPassword", "PROFINS_KEY_PASSWORD"),
+    )
+    if (values.values.all { !it.isNullOrBlank() }) values.mapValues { it.value!! } else null
 }
 
 android {
@@ -16,9 +35,21 @@ android {
         applicationId = "com.profins.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI etiketten (v1.2.3) ve çalıştırma numarasından üretir; yerelde 1.0.0 (1).
+        versionCode = System.getenv("PROFINS_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("PROFINS_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (signingValues != null) {
+            create("upload") {
+                storeFile = file(signingValues.getValue("storeFile"))
+                storePassword = signingValues.getValue("storePassword")
+                keyAlias = signingValues.getValue("keyAlias")
+                keyPassword = signingValues.getValue("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -30,7 +61,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // İmzalama yapılandırması 7. aşamada (release) eklenecek.
+            signingConfig = signingConfigs.findByName("upload")
         }
     }
 
@@ -83,4 +114,15 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// Mağaza ekran görüntüleri: ./gradlew :app:testDebugUnitTest --tests '*StoreScreenshots*' -Pprofins.screenshots=<klasör>
+val screenshotDir = providers.gradleProperty("profins.screenshots").orNull
+tasks.withType<Test>().configureEach {
+    if (screenshotDir != null) {
+        systemProperty("profins.screenshots", file(screenshotDir).absolutePath)
+        outputs.upToDateWhen { false }
+    }
 }

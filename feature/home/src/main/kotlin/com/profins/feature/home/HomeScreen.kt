@@ -229,9 +229,10 @@ private fun ProfilesStrip(profiles: List<Pair<String, String?>>, onOpenProfile: 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .widthIn(max = 72.dp)
+                    .widthIn(max = 80.dp)
                     .clip(MaterialTheme.shapes.medium)
                     .clickable { onOpenProfile(username) }
+                    .padding(4.dp)
                     .testTag("${tagPrefix}_$username"),
             ) {
                 AccountAvatar(picture, username, size = 60.dp)

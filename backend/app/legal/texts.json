@@ -1,0 +1,62 @@
+{
+ "privacy_tr": [
+  "Profins (\"uygulama\"), Instagram profesyonel hesapları için bir arşiv ve takip aracıdır. Yalnızca Meta'nın resmi Instagram API'leri üzerinden çalışır.",
+  "",
+  "Neleri topluyoruz",
+  "• Instagram şifren: asla. Girişi Meta'nın kendi sayfasında yaparsın.",
+  "• Erişim token'ı: yalnızca cihazında, Android Keystore'daki bir anahtarla şifrelenmiş olarak saklanır. Yedeklemelere dahil edilmez.",
+  "• Favoriler, ayarlar ve indirme geçmişi: yalnızca cihazında saklanır.",
+  "• Story Magnet ve hikâye arşivi: yalnızca sen açarsan, cihazın arka planda Meta'nın resmi API'sine bağlanıp favorilerini ve kendi hikâyelerini kontrol eder. Sonuçlar cihazında kalır.",
+  "• Analitik ve reklam: yok.",
+  "",
+  "Sunucumuz",
+  "Küçük bir token servisi, giriş kodunu erişim token'ına çevirir; çünkü Meta, uygulamanın içinde bulunmaması gereken bir gizli anahtar ister. Bu servis token, medya veya kişisel veri saklamaz.",
+  "",
+  "Üçüncü taraflar",
+  "Uygulama, izin verdiğin verileri okumak için doğrudan Meta ile (graph.facebook.com) konuşur. Bu veriler için Meta'nın gizlilik politikası geçerlidir.",
+  "",
+  "Verilerini silme",
+  "Ayarlar → Tüm verileri sil, uygulamanın cihazında sakladığı her şeyi kaldırır. Uygulamayı kaldırmak da aynı sonucu verir. Profins'i Facebook Ayarlar → Uygulamalar ve Web Siteleri bölümünden de kaldırabilirsin; Meta bunu sunucumuza bildirir, sunucuda silinecek veri yoktur.",
+  "",
+  "Bu politika yayından önce bir iletişim adresiyle birlikte herkese açık bir adreste yayımlanacaktır."
+ ],
+ "terms_tr": [
+  "Profins'i kullanarak aşağıdakileri kabul edersin.",
+  "",
+  "• Profins yalnızca Instagram'ın resmi API'lerini kullanır ve yalnızca hesabının erişim yetkisi olan içerikleri gösterir. Özel hesapları veya başkalarının hikâyelerini gösteremez.",
+  "• Kaydettiğin medyayı nasıl kullandığından sen sorumlusun. İçerik sahiplerinin haklarına ve Instagram Kullanım Koşulları'na saygı göster; başkalarının içeriğini yalnızca hakkın varsa kaydet.",
+  "• Instagram ve Facebook, Meta Platforms, Inc. şirketinin ticari markalarıdır. Profins, Meta ile bağlantılı değildir ve Meta tarafından onaylanmamıştır.",
+  "• Özellikler Meta'nın API'lerine bağlıdır; Meta bunları değiştirirse özellikler değişebilir veya çalışmayabilir.",
+  "• Uygulama \"olduğu gibi\", herhangi bir garanti olmadan sunulur."
+ ],
+ "privacy_en": [
+  "Profins (\"the app\") is an archive and follow tool for Instagram professional accounts. It works only through Meta's official Instagram APIs.",
+  "",
+  "What we collect",
+  "• Your Instagram password: never. You sign in on Meta's own page.",
+  "• Access token: stored only on your device, encrypted with a key held in the Android Keystore. It is excluded from backups.",
+  "• Favourites, settings and download history: stored only on your device.",
+  "• Story Magnet and story archive: only if you turn them on, your device connects to Meta's official API in the background to check your favourites and your own stories. Results stay on your device.",
+  "• Analytics and advertising: none.",
+  "",
+  "Our server",
+  "A small token service exchanges the sign-in code for an access token, because Meta requires a secret that must not be inside the app. It does not store tokens, media or any personal data.",
+  "",
+  "Third parties",
+  "The app talks directly to Meta (graph.facebook.com) to read data you authorised. Meta's own privacy policy applies to that data.",
+  "",
+  "Deleting your data",
+  "Settings → Delete all data removes everything the app stores on your device. Uninstalling the app does the same. You can also remove Profins from Facebook Settings → Apps and Websites; Meta then notifies our server, which holds no data to delete.",
+  "",
+  "This policy will be published at a public URL before release, together with a contact address."
+ ],
+ "terms_en": [
+  "By using Profins you agree to the following.",
+  "",
+  "• Profins uses only Instagram's official APIs and shows only content your account is authorised to access. It cannot show private accounts or other people's stories.",
+  "• You are responsible for how you use media you save. Respect the rights of content owners and Instagram's Terms of Use; save other people's content only when you have the right to.",
+  "• Instagram and Facebook are trademarks of Meta Platforms, Inc. Profins is not affiliated with or endorsed by Meta.",
+  "• Features depend on Meta's APIs and may change or stop working if Meta changes them.",
+  "• The app is provided \"as is\", without warranty."
+ ]
+}

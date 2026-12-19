@@ -210,3 +210,24 @@ def test_rate_limiter_window():
     assert limiter.allow("ip", 1, now=61.0)
     assert limiter.allow("other", 1, now=30.0)
     assert limiter.allow("ip", 0, now=61.0)
+
+
+def test_legal_pages_are_public_html(client):
+    for path in ("/privacy", "/terms", "/data-deletion"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/html")
+        assert "Profins" in response.text
+    english = client.get("/privacy", params={"lang": "en"}).text
+    assert "Privacy Policy" in english and 'lang="en"' in english
+    assert "Gizlilik Politikası" in client.get("/privacy").text
+    assert client.get("/privacy", params={"lang": "de"}).status_code == 422
+
+
+def test_contact_email_is_shown_and_escaped():
+    app.dependency_overrides[get_settings] = lambda: settings(contact_email="destek@profins.example")
+    try:
+        with TestClient(app) as c:
+            assert "mailto:destek@profins.example" in c.get("/privacy").text
+    finally:
+        app.dependency_overrides.clear()
