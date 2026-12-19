@@ -7,7 +7,9 @@ import com.profins.core.domain.model.AuthResult
 import com.profins.core.domain.model.LoginProgress
 import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.model.UserPreferences
+import com.profins.core.domain.model.ImportResult
 import com.profins.core.domain.repository.AuthRepository
+import com.profins.core.domain.repository.DownloadRepository
 import com.profins.core.domain.repository.UserPreferencesRepository
 import com.profins.core.domain.usecase.CompleteLoginUseCase
 import com.profins.core.domain.usecase.StartLoginUseCase
@@ -38,6 +40,7 @@ class MainViewModel @Inject constructor(
     private val auth: AuthRepository,
     private val startLogin: StartLoginUseCase,
     private val completeLogin: CompleteLoginUseCase,
+    private val downloads: DownloadRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<MainUiState> = combine(preferences.preferences, auth.session) { prefs, session ->
@@ -67,4 +70,17 @@ class MainViewModel @Inject constructor(
     }
 
     fun dismissLoginError() = auth.clearLoginError()
+
+    private val importResults = Channel<ImportResult?>(Channel.BUFFERED)
+
+    /** null: kayıt başarısız oldu. */
+    val importEvents: Flow<ImportResult?> = importResults.receiveAsFlow()
+
+    fun importShared(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            val result = runCatching { downloads.importShared(uris.map(Uri::toString)) }.getOrNull()
+            importResults.send(result)
+        }
+    }
 }

@@ -6,4 +6,5 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
     val onboardingCompleted: Boolean = false,
+    val downloadOnWifiOnly: Boolean = false,
 )

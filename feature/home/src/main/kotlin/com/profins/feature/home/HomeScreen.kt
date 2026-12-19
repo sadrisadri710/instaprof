@@ -1,6 +1,10 @@
 package com.profins.feature.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +20,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +30,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,7 +46,10 @@ import com.profins.core.designsystem.component.ProfinsCard
 import com.profins.core.designsystem.component.SearchBarEntry
 import com.profins.core.designsystem.component.SectionHeader
 import com.profins.core.designsystem.theme.Spacing
+import coil3.compose.AsyncImage
 import com.profins.core.domain.model.ConnectedAccount
+import com.profins.core.domain.model.DownloadItem
+import com.profins.core.domain.model.MediaType
 import com.profins.core.domain.model.FavoriteAccount
 
 @Composable
@@ -44,11 +57,13 @@ fun HomeEntry(
     onSearchClick: () -> Unit,
     onConnectClick: () -> Unit,
     onFavoritesClick: () -> Unit,
+    onDownloadsClick: () -> Unit,
+    onOpenMedia: (Long) -> Unit,
     contentPadding: PaddingValues,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreen(state, onSearchClick, onConnectClick, onFavoritesClick, contentPadding)
+    HomeScreen(state, onSearchClick, onConnectClick, onFavoritesClick, onDownloadsClick, onOpenMedia, contentPadding)
 }
 
 @Composable
@@ -57,6 +72,8 @@ fun HomeScreen(
     onSearchClick: () -> Unit,
     onConnectClick: () -> Unit,
     onFavoritesClick: () -> Unit,
+    onDownloadsClick: () -> Unit = {},
+    onOpenMedia: (Long) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     LazyColumn(
@@ -102,13 +119,21 @@ fun HomeScreen(
             }
         }
         item {
-            SectionHeader(stringResource(R.string.home_recent_downloads))
-            ProfinsCard(Modifier.fillMaxWidth()) {
-                EmptyState(
-                    icon = Icons.Rounded.Download,
-                    title = stringResource(R.string.home_downloads_empty_title),
-                    message = stringResource(R.string.home_downloads_empty_body),
-                )
+            SectionHeader(stringResource(R.string.home_recent_downloads)) {
+                if (state.recentDownloads.isNotEmpty()) {
+                    TextButton(onClick = onDownloadsClick) { Text(stringResource(R.string.home_see_all)) }
+                }
+            }
+            if (state.recentDownloads.isEmpty()) {
+                ProfinsCard(Modifier.fillMaxWidth()) {
+                    EmptyState(
+                        icon = Icons.Rounded.Download,
+                        title = stringResource(R.string.home_downloads_empty_title),
+                        message = stringResource(R.string.home_downloads_empty_body),
+                    )
+                }
+            } else {
+                RecentDownloadsStrip(state.recentDownloads, onOpenMedia)
             }
         }
     }
@@ -151,6 +176,37 @@ private fun ConnectCard(onConnectClick: () -> Unit) {
         )
         Spacer(Modifier.height(Spacing.md))
         FilledTonalButton(onClick = onConnectClick) { Text(stringResource(R.string.home_connect_action)) }
+    }
+}
+
+@Composable
+private fun RecentDownloadsStrip(items: List<DownloadItem>, onOpenMedia: (Long) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        items(items, key = { it.id }) { item ->
+            Box(
+                Modifier
+                    .size(width = 104.dp, height = 136.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onOpenMedia(item.id) }
+                    .testTag("recent_${item.id}"),
+            ) {
+                AsyncImage(
+                    model = item.localUri,
+                    contentDescription = item.displayName,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (item.type == MediaType.VIDEO) {
+                    Icon(
+                        Icons.Rounded.PlayCircle,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

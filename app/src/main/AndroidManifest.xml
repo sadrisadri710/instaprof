@@ -51,6 +51,27 @@
                     android:path="/callback"
                     android:scheme="profins" />
             </intent-filter>
+
+            <!-- Diğer uygulamalardan paylaşılan fotoğraf ve videolar galeriye aktarılır. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
         </activity>
+
+        <!-- WorkManager, Hilt çalışan fabrikasıyla uygulama sınıfında başlatılır. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 </manifest>

@@ -78,7 +78,8 @@ class EncryptedSessionStoreTest {
         repo.setThemeMode(ThemeMode.DARK)
         repo.setDynamicColor(false)
         repo.setOnboardingCompleted(true)
-        assertEquals(UserPreferences(ThemeMode.DARK, false, true), repo.preferences.first())
+        repo.setDownloadOnWifiOnly(true)
+        assertEquals(UserPreferences(ThemeMode.DARK, false, true, true), repo.preferences.first())
         repo.clear()
         assertEquals(UserPreferences(), repo.preferences.first())
     }

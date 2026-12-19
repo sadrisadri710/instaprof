@@ -79,6 +79,7 @@ fun SettingsEntry(
         contentPadding = contentPadding,
         onThemeChange = viewModel::setTheme,
         onDynamicColorChange = viewModel::setDynamicColor,
+        onWifiOnlyChange = viewModel::setWifiOnly,
         onConnectClick = onConnectClick,
         onSignOut = viewModel::signOut,
         onDeleteAll = viewModel::deleteAllData,
@@ -93,6 +94,7 @@ fun SettingsScreen(
     contentPadding: PaddingValues,
     onThemeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onWifiOnlyChange: (Boolean) -> Unit = {},
     onConnectClick: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAll: () -> Unit,
@@ -161,6 +163,22 @@ fun SettingsScreen(
                     )
                 }
             }
+        }
+
+        SectionTitle(R.string.settings_downloads)
+        ProfinsCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Spacing.sm)) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_wifi_only)) },
+                supportingContent = { Text(stringResource(R.string.settings_wifi_only_desc)) },
+                trailingContent = {
+                    Switch(
+                        checked = state.preferences.downloadOnWifiOnly,
+                        onCheckedChange = onWifiOnlyChange,
+                        modifier = Modifier.testTag("wifiOnly"),
+                    )
+                },
+                colors = itemColors,
+            )
         }
 
         SectionTitle(R.string.settings_privacy)

@@ -3,6 +3,10 @@ package com.profins.core.domain.repository
 import com.profins.core.domain.model.AuthRedirect
 import com.profins.core.domain.model.AuthResult
 import com.profins.core.domain.model.ConnectedAccount
+import com.profins.core.domain.model.DownloadItem
+import com.profins.core.domain.model.DownloadRequest
+import com.profins.core.domain.model.EnqueueResult
+import com.profins.core.domain.model.ImportResult
 import com.profins.core.domain.model.FavoriteAccount
 import com.profins.core.domain.model.LoginProgress
 import com.profins.core.domain.model.LoginRequest
@@ -38,6 +42,8 @@ interface UserPreferencesRepository {
 
     suspend fun setOnboardingCompleted(completed: Boolean)
 
+    suspend fun setDownloadOnWifiOnly(enabled: Boolean)
+
     suspend fun clear()
 }
 
@@ -47,4 +53,26 @@ interface FavoritesRepository {
     suspend fun remove(username: String)
 
     suspend fun clear()
+}
+
+interface DownloadRepository {
+    val downloads: Flow<List<DownloadItem>>
+
+    fun observe(id: Long): Flow<DownloadItem?>
+
+    /** Aynı medya zaten indirildiyse veya kuyruktaysa yeniden indirmez. */
+    suspend fun enqueue(request: DownloadRequest): EnqueueResult
+
+    suspend fun cancel(id: Long)
+
+    suspend fun retry(id: Long)
+
+    /** Kaydı siler; [deleteFile] true ise galerideki dosyayı da siler. */
+    suspend fun delete(id: Long, deleteFile: Boolean)
+
+    /** Android paylaşım menüsünden gelen content:// adreslerini galeriye kopyalar. */
+    suspend fun importShared(uris: List<String>): ImportResult
+
+    /** Yalnızca indirme geçmişini siler; galerideki dosyalar kalır. */
+    suspend fun clearHistory()
 }

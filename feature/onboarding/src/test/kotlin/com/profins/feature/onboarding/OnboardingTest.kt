@@ -59,6 +59,7 @@ private class FakePrefs : UserPreferencesRepository {
     override suspend fun setThemeMode(mode: ThemeMode) = state.update { it.copy(themeMode = mode) }
     override suspend fun setDynamicColor(enabled: Boolean) = state.update { it.copy(dynamicColor = enabled) }
     override suspend fun setOnboardingCompleted(completed: Boolean) = state.update { it.copy(onboardingCompleted = completed) }
+    override suspend fun setDownloadOnWifiOnly(enabled: Boolean) = state.update { it.copy(downloadOnWifiOnly = enabled) }
     override suspend fun clear() = Unit
 }
 

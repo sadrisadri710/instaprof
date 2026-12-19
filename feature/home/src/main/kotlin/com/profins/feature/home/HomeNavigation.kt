@@ -13,6 +13,10 @@ fun NavGraphBuilder.homeScreen(
     onSearchClick: () -> Unit,
     onConnectClick: () -> Unit,
     onFavoritesClick: () -> Unit,
+    onDownloadsClick: () -> Unit,
+    onOpenMedia: (Long) -> Unit,
 ) {
-    composable<HomeRoute> { HomeEntry(onSearchClick, onConnectClick, onFavoritesClick, contentPadding) }
+    composable<HomeRoute> {
+        HomeEntry(onSearchClick, onConnectClick, onFavoritesClick, onDownloadsClick, onOpenMedia, contentPadding)
+    }
 }

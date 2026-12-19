@@ -27,6 +27,7 @@ dependencies {
     api(libs.compose.material.icons.extended)
     api(libs.compose.ui.tooling.preview)
     api(libs.coil.compose)
+    api(libs.coil.video)
     implementation(libs.coil.network.okhttp)
     debugImplementation(libs.compose.ui.tooling)
 }

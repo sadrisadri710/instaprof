@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_channel_name">İndirmeler</string>
+    <string name="download_channel_desc">Büyük indirmelerin ilerlemesi</string>
+    <string name="download_notification_title">%1$s kaydediliyor</string>
+</resources>

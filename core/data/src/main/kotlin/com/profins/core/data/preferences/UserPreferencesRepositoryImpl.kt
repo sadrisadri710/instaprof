@@ -19,6 +19,7 @@ class UserPreferencesRepositoryImpl(
             themeMode = prefs[THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
             dynamicColor = prefs[DYNAMIC_COLOR] ?: true,
             onboardingCompleted = prefs[ONBOARDING_DONE] ?: false,
+            downloadOnWifiOnly = prefs[WIFI_ONLY] ?: false,
         )
     }
 
@@ -34,6 +35,10 @@ class UserPreferencesRepositoryImpl(
         dataStore.edit { it[ONBOARDING_DONE] = completed }
     }
 
+    override suspend fun setDownloadOnWifiOnly(enabled: Boolean) {
+        dataStore.edit { it[WIFI_ONLY] = enabled }
+    }
+
     override suspend fun clear() {
         dataStore.edit { it.clear() }
     }
@@ -42,5 +47,6 @@ class UserPreferencesRepositoryImpl(
         val THEME = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_completed")
+        val WIFI_ONLY = booleanPreferencesKey("download_wifi_only")
     }
 }

@@ -7,5 +7,26 @@
     <string name="downloads_tab_videos">Videos</string>
     <string name="downloads_tab_highlights">Highlights</string>
     <string name="downloads_empty_title">No %1$s saved yet</string>
-    <string name="downloads_empty_body">Saved media is kept in your phone\'s gallery under Pictures/Profins and Movies/Profins.</string>
+    <string name="downloads_empty_body">Saved media is kept in your phone\'s gallery under Pictures/Profins and Movies/Profins. You can also share photos and videos to Profins from other apps.</string>
+    <string name="downloads_queue">In progress</string>
+    <string name="downloads_status_queued">Waiting…</string>
+    <string name="downloads_status_queued_retry">Waiting to retry…</string>
+    <string name="downloads_status_running">%1$s of %2$s</string>
+    <string name="downloads_status_running_unknown">%1$s downloaded</string>
+    <string name="downloads_cancel">Cancel</string>
+    <string name="downloads_retry">Retry</string>
+    <string name="downloads_remove">Remove</string>
+    <string name="downloads_error_network">Connection lost. Retry when you\'re online.</string>
+    <string name="downloads_error_source">This media link expired or was removed. Open the post again to refresh it.</string>
+    <string name="downloads_error_storage">Not enough storage space.</string>
+    <string name="downloads_error_permission">Allow Profins to save to your gallery, then retry.</string>
+    <string name="downloads_error_unknown">Download failed.</string>
+    <string name="downloads_video">Video</string>
+    <string name="viewer_back">Back</string>
+    <string name="viewer_share">Share</string>
+    <string name="viewer_delete">Delete</string>
+    <string name="viewer_delete_title">Delete this file?</string>
+    <string name="viewer_delete_body">The file will be removed from Profins and from your phone\'s gallery.</string>
+    <string name="viewer_cancel">Cancel</string>
+    <string name="viewer_missing">This file is no longer available.</string>
 </resources>

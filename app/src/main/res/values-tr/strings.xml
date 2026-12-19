@@ -6,4 +6,8 @@
     <string name="nav_downloads">İndirilenler</string>
     <string name="nav_settings">Ayarlar</string>
     <string name="browser_missing">Meta giriş sayfasını açacak bir tarayıcı bulunamadı.</string>
+    <string name="import_done">%1$d dosya galeriye kaydedildi</string>
+    <string name="import_nothing_new">Bunlar zaten kayıtlı, yeni dosya yok</string>
+    <string name="import_failed">Paylaşılan dosyalar kaydedilemedi</string>
+    <string name="import_permission_needed">Paylaşılan dosyaları kaydetmek için depolama iznini ver</string>
 </resources>

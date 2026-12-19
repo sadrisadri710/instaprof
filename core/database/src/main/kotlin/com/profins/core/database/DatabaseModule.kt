@@ -19,4 +19,7 @@ object DatabaseModule {
 
     @Provides
     fun provideFavoriteAccountDao(db: ProfinsDatabase): FavoriteAccountDao = db.favoriteAccountDao()
+
+    @Provides
+    fun provideDownloadDao(db: ProfinsDatabase): DownloadDao = db.downloadDao()
 }

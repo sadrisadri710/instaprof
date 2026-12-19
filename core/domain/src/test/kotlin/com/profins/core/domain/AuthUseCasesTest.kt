@@ -4,6 +4,10 @@ import com.profins.core.domain.model.AuthError
 import com.profins.core.domain.model.AuthRedirect
 import com.profins.core.domain.model.AuthResult
 import com.profins.core.domain.model.ConnectedAccount
+import com.profins.core.domain.model.DownloadItem
+import com.profins.core.domain.model.DownloadRequest
+import com.profins.core.domain.model.EnqueueResult
+import com.profins.core.domain.model.ImportResult
 import com.profins.core.domain.model.FavoriteAccount
 import com.profins.core.domain.model.LoginProgress
 import com.profins.core.domain.model.LoginRequest
@@ -11,6 +15,7 @@ import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.model.ThemeMode
 import com.profins.core.domain.model.UserPreferences
 import com.profins.core.domain.repository.AuthRepository
+import com.profins.core.domain.repository.DownloadRepository
 import com.profins.core.domain.repository.FavoritesRepository
 import com.profins.core.domain.repository.UserPreferencesRepository
 import com.profins.core.domain.usecase.ClearAllDataUseCase
@@ -45,6 +50,7 @@ class AuthUseCasesTest {
         override suspend fun setThemeMode(mode: ThemeMode) = state.update { it.copy(themeMode = mode) }
         override suspend fun setDynamicColor(enabled: Boolean) = state.update { it.copy(dynamicColor = enabled) }
         override suspend fun setOnboardingCompleted(completed: Boolean) = state.update { it.copy(onboardingCompleted = completed) }
+        override suspend fun setDownloadOnWifiOnly(enabled: Boolean) = state.update { it.copy(downloadOnWifiOnly = enabled) }
         override suspend fun clear() { state.value = UserPreferences() }
     }
 
@@ -70,14 +76,28 @@ class AuthUseCasesTest {
         assertFalse(prefs.state.value.onboardingCompleted)
     }
 
+    private class FakeDownloads : DownloadRepository {
+        var cleared = false
+        override val downloads: Flow<List<DownloadItem>> = MutableStateFlow(emptyList())
+        override fun observe(id: Long): Flow<DownloadItem?> = MutableStateFlow(null)
+        override suspend fun enqueue(request: DownloadRequest): EnqueueResult = error("unused")
+        override suspend fun cancel(id: Long) = Unit
+        override suspend fun retry(id: Long) = Unit
+        override suspend fun delete(id: Long, deleteFile: Boolean) = Unit
+        override suspend fun importShared(uris: List<String>) = ImportResult(0, 0)
+        override suspend fun clearHistory() { cleared = true }
+    }
+
     @Test
     fun `clear all data wipes every store`() = runTest {
         val auth = FakeAuth(AuthResult.Success(account))
         val prefs = FakePrefs().apply { setThemeMode(ThemeMode.DARK) }
         val favorites = FakeFavorites()
-        ClearAllDataUseCase(auth, prefs, favorites)()
+        val downloads = FakeDownloads()
+        ClearAllDataUseCase(auth, prefs, favorites, downloads)()
         assertTrue(auth.signedOut)
         assertTrue(favorites.cleared)
+        assertTrue(downloads.cleared)
         assertEquals(UserPreferences(), prefs.state.value)
     }
 }

@@ -43,6 +43,8 @@ class SettingsViewModel @Inject constructor(
 
     fun setDynamicColor(enabled: Boolean) = launch { preferencesRepository.setDynamicColor(enabled) }
 
+    fun setWifiOnly(enabled: Boolean) = launch { preferencesRepository.setDownloadOnWifiOnly(enabled) }
+
     fun signOut() = launch { signOutUseCase() }
 
     fun deleteAllData() = launch {

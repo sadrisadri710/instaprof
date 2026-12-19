@@ -1,5 +1,10 @@
 package com.profins.app.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,6 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,7 +45,8 @@ import com.profins.app.MainViewModel
 import com.profins.app.R
 import com.profins.app.navigation.TopLevelDestination
 import com.profins.core.domain.model.LoginProgress
-import com.profins.feature.downloads.downloadsScreen
+import com.profins.feature.downloads.MediaViewerRoute
+import com.profins.feature.downloads.downloadsScreens
 import com.profins.feature.favorites.FavoritesRoute
 import com.profins.feature.favorites.favoritesScreen
 import com.profins.feature.home.HomeRoute
@@ -85,7 +95,8 @@ private fun MainScaffold(appVersion: String, onConnect: () -> Unit) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
-    val showBottomBar = destination?.hasRoute(LegalRoute::class) != true
+    val showBottomBar = destination?.hasRoute(LegalRoute::class) != true && destination?.hasRoute(MediaViewerRoute::class) != true
+    NotificationPermissionRequest()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -112,10 +123,16 @@ private fun MainScaffold(appVersion: String, onConnect: () -> Unit) {
                 onSearchClick = { navController.navigateToTopLevel(TopLevelDestination.SEARCH) },
                 onConnectClick = onConnect,
                 onFavoritesClick = { navController.navigateToTopLevel(TopLevelDestination.FAVORITES) },
+                onDownloadsClick = { navController.navigateToTopLevel(TopLevelDestination.DOWNLOADS) },
+                onOpenMedia = { navController.navigate(MediaViewerRoute(it)) },
             )
             searchScreen(padding)
             favoritesScreen(padding)
-            downloadsScreen(padding)
+            downloadsScreens(
+                contentPadding = padding,
+                onOpenMedia = { navController.navigate(MediaViewerRoute(it)) },
+                onBack = { navController.popBackStack() },
+            )
             settingsScreens(
                 appVersion = appVersion,
                 contentPadding = padding,
@@ -123,6 +140,23 @@ private fun MainScaffold(appVersion: String, onConnect: () -> Unit) {
                 onOpenLegal = { navController.navigate(LegalRoute(it)) },
                 onBack = { navController.popBackStack() },
             )
+        }
+    }
+}
+
+/** Android 13+: indirme bildirimleri için izin bir kez istenir; reddedilirse uygulama çalışmaya devam eder. */
+@Composable
+private fun NotificationPermissionRequest() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!granted && !asked) {
+            asked = true
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

@@ -7,4 +7,8 @@
     <string name="nav_downloads">Downloads</string>
     <string name="nav_settings">Settings</string>
     <string name="browser_missing">No browser found to open Meta\'s sign-in page.</string>
+    <string name="import_done">Saved %1$d file(s) to your gallery</string>
+    <string name="import_nothing_new">Already saved, nothing new to add</string>
+    <string name="import_failed">Couldn\'t save the shared files</string>
+    <string name="import_permission_needed">Allow storage access to save shared files</string>
 </resources>
