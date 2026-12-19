@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_back">Back</string>
+    <string name="profile_posts">Posts</string>
+    <string name="profile_reels">Reels</string>
+    <string name="profile_stories">Stories</string>
+    <string name="profile_followers">Followers</string>
+    <string name="profile_following">Following</string>
+    <string name="profile_media_count">Posts</string>
+    <string name="profile_favorite_add">Add to favorites</string>
+    <string name="profile_favorite_remove">Remove from favorites</string>
+    <string name="profile_open_instagram">Open in Instagram</string>
+    <string name="profile_save_picture">Save profile photo</string>
+    <string name="profile_save_picture_note">Saved at the resolution Instagram\'s official API provides.</string>
+    <string name="profile_own_badge">Your account</string>
+    <string name="profile_select">Select</string>
+    <string name="profile_select_all">Select all</string>
+    <string name="profile_selected">%d selected</string>
+    <string name="profile_download">Download</string>
+    <string name="profile_download_all_loaded">Download all loaded</string>
+    <string name="profile_cancel_selection">Cancel selection</string>
+    <string name="profile_load_more">Load more</string>
+    <string name="profile_empty_posts">No posts to show.</string>
+    <string name="profile_empty_reels">No reels among the loaded posts. Load more to look further.</string>
+    <string name="profile_empty_stories">No active stories in the last 24 hours.</string>
+    <string name="profile_stories_others">Instagram\'s official API does not share other accounts\' stories, so they can\'t be viewed or saved here.</string>
+    <string name="profile_unavailable">Not downloadable</string>
+    <string name="profile_unavailable_note">Instagram withholds the file for this post (copyrighted audio, or the owner turned downloads off).</string>
+    <string name="profile_retry">Try again</string>
+    <string name="profile_connect">Connect with Facebook</string>
+    <string name="profile_error_not_signed_in">Connect your Instagram professional account to view profiles.</string>
+    <string name="profile_error_not_found">No public professional account named @%s was found. Personal accounts and age-restricted accounts can\'t be viewed through Instagram\'s official API.</string>
+    <string name="profile_error_rate_limited">Instagram\'s hourly request limit was reached. Please try again in a little while.</string>
+    <string name="profile_error_session">Your Instagram connection expired. Please connect again.</string>
+    <string name="profile_error_permission">Profins doesn\'t have Instagram permission for this yet. This works once Meta approves the app.</string>
+    <string name="profile_error_network">No internet connection.</string>
+    <string name="profile_error_unknown">Something went wrong: %s</string>
+    <string name="profile_summary_started">%d download(s) started.</string>
+    <string name="profile_summary_already">%d already saved.</string>
+    <string name="profile_summary_in_progress">%d already downloading.</string>
+    <string name="profile_summary_unavailable">%d not downloadable.</string>
+    <string name="profile_picture_queued">Profile photo is being saved.</string>
+    <string name="profile_picture_exists">This profile photo is already saved.</string>
+    <string name="profile_close">Close</string>
+    <string name="profile_media_video">Video</string>
+    <string name="profile_media_carousel">Album</string>
+</resources>

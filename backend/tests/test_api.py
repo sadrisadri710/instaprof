@@ -21,7 +21,7 @@ def settings(**overrides) -> Settings:
         meta_app_id="123",
         meta_app_secret=SecretStr(SECRET),
         public_base_url="https://api.profins.test",
-        graph_api_version="v24.0",
+        graph_api_version="v27.0",
     )
     values.update(overrides)
     return Settings(**values)
@@ -36,7 +36,7 @@ class FakeGraph:
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
-        assert request.url.path == "/v24.0/oauth/access_token"
+        assert request.url.path == "/v27.0/oauth/access_token"
         params = dict(request.url.params)
         assert params["client_secret"] == SECRET
         if self.fail_code is not None:

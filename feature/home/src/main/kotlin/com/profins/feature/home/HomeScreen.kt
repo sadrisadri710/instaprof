@@ -59,11 +59,12 @@ fun HomeEntry(
     onFavoritesClick: () -> Unit,
     onDownloadsClick: () -> Unit,
     onOpenMedia: (Long) -> Unit,
+    onOpenProfile: (String) -> Unit,
     contentPadding: PaddingValues,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreen(state, onSearchClick, onConnectClick, onFavoritesClick, onDownloadsClick, onOpenMedia, contentPadding)
+    HomeScreen(state, onSearchClick, onConnectClick, onFavoritesClick, onDownloadsClick, onOpenMedia, onOpenProfile, contentPadding)
 }
 
 @Composable
@@ -74,6 +75,7 @@ fun HomeScreen(
     onFavoritesClick: () -> Unit,
     onDownloadsClick: () -> Unit = {},
     onOpenMedia: (Long) -> Unit = {},
+    onOpenProfile: (String) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     LazyColumn(
@@ -99,7 +101,7 @@ fun HomeScreen(
         item { SearchBarEntry(stringResource(R.string.home_search_placeholder), onSearchClick) }
         if (!state.loading) {
             item {
-                if (state.account != null) ConnectedAccountCard(state.account) else ConnectCard(onConnectClick)
+                if (state.account != null) ConnectedAccountCard(state.account, onClick = { onOpenProfile(state.account.username) }) else ConnectCard(onConnectClick)
             }
         }
         item {
@@ -115,7 +117,13 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                FavoritesStrip(state.favorites)
+                FavoritesStrip(state.favorites, onOpenProfile)
+            }
+        }
+        if (state.recentProfiles.isNotEmpty()) {
+            item {
+                SectionHeader(stringResource(R.string.home_recent_profiles))
+                ProfilesStrip(state.recentProfiles.map { it.username to it.profilePictureUrl }, onOpenProfile, tagPrefix = "recentProfile")
             }
         }
         item {
@@ -140,8 +148,8 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ConnectedAccountCard(account: ConnectedAccount) {
-    ProfinsCard(Modifier.fillMaxWidth()) {
+private fun ConnectedAccountCard(account: ConnectedAccount, onClick: () -> Unit) {
+    ProfinsCard(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable(onClick = onClick).testTag("ownAccountCard")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AccountAvatar(account.profilePictureUrl, account.username, size = 52.dp)
             Spacer(Modifier.width(Spacing.md))
@@ -211,14 +219,25 @@ private fun RecentDownloadsStrip(items: List<DownloadItem>, onOpenMedia: (Long) 
 }
 
 @Composable
-private fun FavoritesStrip(favorites: List<FavoriteAccount>) {
+private fun FavoritesStrip(favorites: List<FavoriteAccount>, onOpenProfile: (String) -> Unit) =
+    ProfilesStrip(favorites.map { it.username to it.profilePictureUrl }, onOpenProfile, tagPrefix = "favorite")
+
+@Composable
+private fun ProfilesStrip(profiles: List<Pair<String, String?>>, onOpenProfile: (String) -> Unit, tagPrefix: String) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        items(favorites, key = { it.username }) { favorite ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 72.dp)) {
-                AccountAvatar(favorite.profilePictureUrl, favorite.username, size = 60.dp)
+        items(profiles, key = { it.first }) { (username, picture) ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .widthIn(max = 72.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .clickable { onOpenProfile(username) }
+                    .testTag("${tagPrefix}_$username"),
+            ) {
+                AccountAvatar(picture, username, size = 60.dp)
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
-                    favorite.username,
+                    username,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

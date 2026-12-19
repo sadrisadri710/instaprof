@@ -11,5 +11,11 @@
     <string name="search_result_story">Story link from \@%1$s</string>
     <string name="search_story_note">Other people\'s stories can\'t be viewed through Instagram\'s official API. Profins will look up the account\'s public profile instead.</string>
     <string name="search_invalid">This doesn\'t look like an Instagram username or link.</string>
-    <string name="search_pending_note">Looking up public business and creator accounts (Business Discovery) is added in the next stage.</string>
+    <string name="search_open_profile">Open profile</string>
+    <string name="search_open_owner">Open \@%1$s\'s profile</string>
+    <string name="search_post_no_owner">Instagram\'s official API doesn\'t allow opening a post from its link. Type the username of the account that posted it to download it from their profile.</string>
+    <string name="search_post_note">The post is listed on the account\'s profile; you can download it there.</string>
+    <string name="search_professional_note">Only public business and creator accounts can be viewed.</string>
+    <string name="search_recent">Recently viewed</string>
+    <string name="search_recent_clear">Clear</string>
 </resources>

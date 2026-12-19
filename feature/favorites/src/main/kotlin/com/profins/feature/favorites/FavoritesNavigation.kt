@@ -8,6 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object FavoritesRoute
 
-fun NavGraphBuilder.favoritesScreen(contentPadding: PaddingValues) {
-    composable<FavoritesRoute> { FavoritesEntry(contentPadding) }
+fun NavGraphBuilder.favoritesScreen(contentPadding: PaddingValues, onOpenProfile: (String) -> Unit) {
+    composable<FavoritesRoute> { FavoritesEntry(contentPadding, onOpenProfile) }
 }

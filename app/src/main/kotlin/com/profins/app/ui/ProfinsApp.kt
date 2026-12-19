@@ -56,6 +56,8 @@ import com.profins.feature.onboarding.OnboardingEntry
 import com.profins.feature.onboarding.openLoginPage
 import com.profins.feature.search.SearchRoute
 import com.profins.feature.search.searchScreen
+import com.profins.feature.profile.ProfileRoute
+import com.profins.feature.profile.profileScreen
 import com.profins.feature.settings.LegalRoute
 import com.profins.feature.settings.settingsScreens
 
@@ -125,9 +127,11 @@ private fun MainScaffold(appVersion: String, onConnect: () -> Unit) {
                 onFavoritesClick = { navController.navigateToTopLevel(TopLevelDestination.FAVORITES) },
                 onDownloadsClick = { navController.navigateToTopLevel(TopLevelDestination.DOWNLOADS) },
                 onOpenMedia = { navController.navigate(MediaViewerRoute(it)) },
+                onOpenProfile = { navController.navigate(ProfileRoute(it)) },
             )
-            searchScreen(padding)
-            favoritesScreen(padding)
+            searchScreen(padding, onOpenProfile = { navController.navigate(ProfileRoute(it)) })
+            favoritesScreen(padding, onOpenProfile = { navController.navigate(ProfileRoute(it)) })
+            profileScreen(padding, onBack = { navController.popBackStack() }, onConnect = onConnect)
             downloadsScreens(
                 contentPadding = padding,
                 onOpenMedia = { navController.navigate(MediaViewerRoute(it)) },

@@ -26,7 +26,7 @@ import retrofit2.Response
 import java.io.IOException
 
 class AuthRepositoryImplTest {
-    private val config = AppConfig("123", "https://api.profins.test/", "v24.0")
+    private val config = AppConfig("123", "https://api.profins.test/", "v27.0")
     private val time = FakeTime()
     private val store = FakeSessionStore()
     private val backend = FakeBackend()
@@ -166,7 +166,7 @@ class AuthRepositoryImplTest {
     @Test
     fun `login url contains official dialog and state`() {
         val url = FacebookLoginUrlBuilder(config).build("st4te")
-        assertTrue(url.startsWith("https://www.facebook.com/v24.0/dialog/oauth?client_id=123"))
+        assertTrue(url.startsWith("https://www.facebook.com/v27.0/dialog/oauth?client_id=123"))
         assertTrue(url.contains("redirect_uri=https%3A%2F%2Fapi.profins.test%2Fauth%2Fcallback"))
         assertTrue(url.contains("state=st4te"))
         assertTrue(url.contains("scope=instagram_basic%2Cpages_show_list"))

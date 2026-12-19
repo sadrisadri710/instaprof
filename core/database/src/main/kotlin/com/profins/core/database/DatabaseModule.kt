@@ -22,4 +22,7 @@ object DatabaseModule {
 
     @Provides
     fun provideDownloadDao(db: ProfinsDatabase): DownloadDao = db.downloadDao()
+
+    @Provides
+    fun provideRecentProfileDao(db: ProfinsDatabase): RecentProfileDao = db.recentProfileDao()
 }

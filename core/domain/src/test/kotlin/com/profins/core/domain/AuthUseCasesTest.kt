@@ -17,6 +17,8 @@ import com.profins.core.domain.model.UserPreferences
 import com.profins.core.domain.repository.AuthRepository
 import com.profins.core.domain.repository.DownloadRepository
 import com.profins.core.domain.repository.FavoritesRepository
+import com.profins.core.domain.repository.RecentProfilesRepository
+import com.profins.core.domain.model.RecentProfile
 import com.profins.core.domain.repository.UserPreferencesRepository
 import com.profins.core.domain.usecase.ClearAllDataUseCase
 import com.profins.core.domain.usecase.CompleteLoginUseCase
@@ -57,6 +59,8 @@ class AuthUseCasesTest {
     private class FakeFavorites : FavoritesRepository {
         var cleared = false
         override val favorites: Flow<List<FavoriteAccount>> = MutableStateFlow(emptyList())
+        override fun isFavorite(username: String): Flow<Boolean> = MutableStateFlow(false)
+        override suspend fun add(username: String, displayName: String?, profilePictureUrl: String?) = Unit
         override suspend fun remove(username: String) = Unit
         override suspend fun clear() { cleared = true }
     }
@@ -94,7 +98,14 @@ class AuthUseCasesTest {
         val prefs = FakePrefs().apply { setThemeMode(ThemeMode.DARK) }
         val favorites = FakeFavorites()
         val downloads = FakeDownloads()
-        ClearAllDataUseCase(auth, prefs, favorites, downloads)()
+        var recentCleared = false
+        val recent = object : RecentProfilesRepository {
+            override val recent: Flow<List<RecentProfile>> = MutableStateFlow(emptyList())
+            override suspend fun record(username: String, name: String?, profilePictureUrl: String?) = Unit
+            override suspend fun clear() { recentCleared = true }
+        }
+        ClearAllDataUseCase(auth, prefs, favorites, downloads, recent)()
+        assertTrue(recentCleared)
         assertTrue(auth.signedOut)
         assertTrue(favorites.cleared)
         assertTrue(downloads.cleared)

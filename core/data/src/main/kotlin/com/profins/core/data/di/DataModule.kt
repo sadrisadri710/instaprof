@@ -11,11 +11,15 @@ import com.profins.core.data.auth.AuthRepositoryImpl
 import com.profins.core.data.auth.EncryptedSessionStore
 import com.profins.core.data.auth.SessionStore
 import com.profins.core.data.favorites.FavoritesRepositoryImpl
+import com.profins.core.data.instagram.InstagramRepositoryImpl
+import com.profins.core.data.recent.RecentProfilesRepositoryImpl
 import com.profins.core.data.preferences.UserPreferencesRepositoryImpl
 import com.profins.core.data.security.SecretCipher
 import com.profins.core.data.security.TinkSecretCipher
 import com.profins.core.domain.repository.AuthRepository
 import com.profins.core.domain.repository.FavoritesRepository
+import com.profins.core.domain.repository.InstagramRepository
+import com.profins.core.domain.repository.RecentProfilesRepository
 import com.profins.core.domain.repository.UserPreferencesRepository
 import dagger.Binds
 import dagger.Module
@@ -40,6 +44,10 @@ abstract class DataBindings {
     @Binds abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
 
     @Binds abstract fun bindFavoritesRepository(impl: FavoritesRepositoryImpl): FavoritesRepository
+
+    @Binds abstract fun bindInstagramRepository(impl: InstagramRepositoryImpl): InstagramRepository
+
+    @Binds abstract fun bindRecentProfilesRepository(impl: RecentProfilesRepositoryImpl): RecentProfilesRepository
 
     @Binds abstract fun bindSecretCipher(impl: TinkSecretCipher): SecretCipher
 

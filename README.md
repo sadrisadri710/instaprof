@@ -12,9 +12,10 @@ taklidi veya şifre isteme yoktur.
 | `core:domain` | Saf Kotlin modeller, repository arayüzleri, use case'ler, bağlantı çözümleyici |
 | `core:data` | Repository uygulamaları, şifreli oturum deposu (Tink + Android Keystore), DataStore |
 | `core:network` | Retrofit: Profins token servisi ve Meta Graph API |
-| `core:database` | Room (favoriler) |
+| `core:database` | Room (favoriler, indirmeler, son bakılan profiller) |
+| `core:download` | WorkManager indirme motoru, MediaStore kaydı, paylaşımdan içe aktarma |
 | `core:designsystem` | Tema (açık/koyu, dinamik renk), renkler, ortak Compose bileşenleri |
-| `feature:*` | onboarding, home, search, favorites, downloads, settings |
+| `feature:*` | onboarding, home, search, profile, favorites, downloads, settings |
 | `backend/` | FastAPI token servisi (bkz. `backend/README.md`) |
 
 Teknolojiler: Kotlin, Jetpack Compose (Material 3), MVVM + Clean Architecture, Hilt, Room,
@@ -30,6 +31,17 @@ DataStore, Retrofit/OkHttp, kotlinx.serialization, Coil 3, Navigation Compose (t
 5. Token yalnızca cihazda, AES-256-GCM ile şifreli saklanır; yedeklemeye dahil edilmez. Son 7 günde
    `POST /auth/refresh` ile yenilenir.
 
+## Arama ve profil (resmi API sınırları)
+
+- Başka hesaplar **Business Discovery** ile görüntülenir: yalnızca herkese açık işletme ve içerik
+  üreticisi hesapları. Kişisel, gizli ve yaş kısıtlı hesaplar API'den dönmez; uygulama bunu açıkça söyler.
+- Hikâyeler yalnızca bağlı (kendi) hesap için `/{ig-user-id}/stories` ile gelir. Başkalarının hikâyesi
+  resmi API'de yoktur.
+- Telifli müzik içeren veya sahibinin indirmeyi kapattığı gönderilerde API `media_url` vermez; bu
+  öğeler "İndirilemez" olarak işaretlenir.
+- Bağlantıdan gönderi açılamaz (API desteklemez); bağlantıda kullanıcı adı varsa o profil açılır.
+- Profil fotoğrafı, API'nin verdiği çözünürlükte kaydedilir.
+
 ## Yapılandırma
 
 `local.properties` (depoya eklenmez) veya ortam değişkenleri:
@@ -37,7 +49,7 @@ DataStore, Retrofit/OkHttp, kotlinx.serialization, Coil 3, Navigation Compose (t
 ```properties
 profins.metaAppId=META_APP_ID           # PROFINS_META_APP_ID
 profins.backendUrl=https://api.alan.com/ # PROFINS_BACKEND_URL
-profins.graphApiVersion=v24.0           # PROFINS_GRAPH_API_VERSION
+profins.graphApiVersion=v27.0           # PROFINS_GRAPH_API_VERSION
 ```
 
 Bu değerler boşken uygulama açılır ve gezinilebilir; "Facebook ile bağlan" yapılandırma eksik

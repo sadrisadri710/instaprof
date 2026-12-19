@@ -24,7 +24,7 @@ data class AppConfig(
         fun fromBuildConfig() = AppConfig(
             metaAppId = BuildConfig.META_APP_ID,
             backendBaseUrl = BuildConfig.BACKEND_URL.let { if (it.endsWith('/')) it else "$it/" },
-            graphApiVersion = BuildConfig.GRAPH_API_VERSION.ifBlank { "v24.0" },
+            graphApiVersion = BuildConfig.GRAPH_API_VERSION.ifBlank { "v27.0" },
         )
     }
 }

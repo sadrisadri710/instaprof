@@ -1,5 +1,6 @@
 package com.profins.feature.favorites
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,13 +35,18 @@ import com.profins.core.designsystem.theme.Spacing
 import com.profins.core.domain.model.FavoriteAccount
 
 @Composable
-fun FavoritesEntry(contentPadding: PaddingValues, viewModel: FavoritesViewModel = hiltViewModel()) {
+fun FavoritesEntry(contentPadding: PaddingValues, onOpenProfile: (String) -> Unit, viewModel: FavoritesViewModel = hiltViewModel()) {
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
-    FavoritesScreen(favorites, viewModel::remove, contentPadding)
+    FavoritesScreen(favorites, viewModel::remove, contentPadding, onOpenProfile)
 }
 
 @Composable
-fun FavoritesScreen(favorites: List<FavoriteAccount>?, onRemove: (String) -> Unit, contentPadding: PaddingValues = PaddingValues()) {
+fun FavoritesScreen(
+    favorites: List<FavoriteAccount>?,
+    onRemove: (String) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
+    onOpenProfile: (String) -> Unit = {},
+) {
     Column(Modifier.fillMaxSize().padding(contentPadding)) {
         Text(
             stringResource(R.string.favorites_title),
@@ -56,15 +64,18 @@ fun FavoritesScreen(favorites: List<FavoriteAccount>?, onRemove: (String) -> Uni
                 contentPadding = PaddingValues(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                items(favorites, key = { it.username }) { FavoriteRow(it, onRemove) }
+                items(favorites, key = { it.username }) { FavoriteRow(it, onRemove, onOpenProfile) }
             }
         }
     }
 }
 
 @Composable
-private fun FavoriteRow(favorite: FavoriteAccount, onRemove: (String) -> Unit) {
-    ProfinsCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(Spacing.md)) {
+private fun FavoriteRow(favorite: FavoriteAccount, onRemove: (String) -> Unit, onOpenProfile: (String) -> Unit) {
+    ProfinsCard(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { onOpenProfile(favorite.username) }
+            .testTag("favorite_${favorite.username}"),
+        contentPadding = PaddingValues(Spacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AccountAvatar(favorite.profilePictureUrl, favorite.username)
             Spacer(Modifier.width(Spacing.md))

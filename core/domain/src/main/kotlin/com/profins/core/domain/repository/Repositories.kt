@@ -13,6 +13,11 @@ import com.profins.core.domain.model.LoginRequest
 import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.model.ThemeMode
 import com.profins.core.domain.model.UserPreferences
+import com.profins.core.domain.model.ApiResult
+import com.profins.core.domain.model.MediaPage
+import com.profins.core.domain.model.InstagramMedia
+import com.profins.core.domain.model.ProfileContent
+import com.profins.core.domain.model.RecentProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -50,6 +55,10 @@ interface UserPreferencesRepository {
 interface FavoritesRepository {
     val favorites: Flow<List<FavoriteAccount>>
 
+    fun isFavorite(username: String): Flow<Boolean>
+
+    suspend fun add(username: String, displayName: String?, profilePictureUrl: String?)
+
     suspend fun remove(username: String)
 
     suspend fun clear()
@@ -75,4 +84,25 @@ interface DownloadRepository {
 
     /** Yalnızca indirme geçmişini siler; galerideki dosyalar kalır. */
     suspend fun clearHistory()
+}
+
+/** Yalnızca resmi Graph API: kendi profesyonel hesabın ve Business Discovery. */
+interface InstagramRepository {
+    suspend fun ownProfile(): ApiResult<ProfileContent>
+
+    suspend fun ownMedia(after: String?): ApiResult<MediaPage>
+
+    /** Kendi hesabının aktif hikâyeleri. */
+    suspend fun ownStories(): ApiResult<List<InstagramMedia>>
+
+    /** Başka bir profesyonel hesabın herkese açık profili ve gönderileri. */
+    suspend fun discover(username: String, after: String? = null): ApiResult<ProfileContent>
+}
+
+interface RecentProfilesRepository {
+    val recent: Flow<List<RecentProfile>>
+
+    suspend fun record(username: String, name: String?, profilePictureUrl: String?)
+
+    suspend fun clear()
 }

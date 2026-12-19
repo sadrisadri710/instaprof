@@ -7,6 +7,9 @@ import com.profins.core.data.security.SecretCipher
 import com.profins.core.network.GraphApi
 import com.profins.core.network.ProfinsBackendApi
 import com.profins.core.network.dto.ExchangeCodeBody
+import com.profins.core.network.dto.BusinessDiscoveryResponse
+import com.profins.core.network.dto.IgMediaListDto
+import com.profins.core.network.dto.IgProfileDto
 import com.profins.core.network.dto.PagesResponse
 import com.profins.core.network.dto.RefreshTokenBody
 import com.profins.core.network.dto.TokenDto
@@ -37,9 +40,25 @@ class FakeBackend : ProfinsBackendApi {
 
 class FakeGraph(var response: PagesResponse = PagesResponse()) : GraphApi {
     var lastAuthorization: String? = null
+    var profileResult: suspend (String) -> IgProfileDto = { IgProfileDto(id = it, username = "me") }
+    var mediaResult: suspend (String?) -> IgMediaListDto = { IgMediaListDto() }
+    var storiesResult: suspend () -> IgMediaListDto = { IgMediaListDto() }
+    var discoveryResult: suspend (String) -> BusinessDiscoveryResponse = { BusinessDiscoveryResponse() }
+    val discoveryFields = mutableListOf<String>()
+
     override suspend fun pagesWithInstagramAccounts(authorization: String, fields: String): PagesResponse {
         lastAuthorization = authorization
         return response
+    }
+    override suspend fun profile(igUserId: String, authorization: String, fields: String): IgProfileDto {
+        lastAuthorization = authorization
+        return profileResult(igUserId)
+    }
+    override suspend fun media(igUserId: String, authorization: String, after: String?, limit: Int, fields: String) = mediaResult(after)
+    override suspend fun stories(igUserId: String, authorization: String, fields: String) = storiesResult()
+    override suspend fun businessDiscovery(igUserId: String, authorization: String, fields: String): BusinessDiscoveryResponse {
+        discoveryFields += fields
+        return discoveryResult(fields)
     }
 }
 

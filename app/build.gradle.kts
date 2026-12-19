@@ -59,6 +59,7 @@ dependencies {
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:home"))
     implementation(project(":feature:search"))
+    implementation(project(":feature:profile"))
     implementation(project(":feature:favorites"))
     implementation(project(":feature:downloads"))
     implementation(project(":feature:settings"))

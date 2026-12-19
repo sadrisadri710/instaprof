@@ -11,7 +11,7 @@ class Settings(BaseSettings):
 
     meta_app_id: str = Field(default="", description="Meta uygulama kimliği (herkese açık)")
     meta_app_secret: SecretStr = Field(default=SecretStr(""), description="Meta App Secret (gizli)")
-    graph_api_version: str = Field(default="v24.0")
+    graph_api_version: str = Field(default="v27.0")
     graph_base_url: str = Field(default="https://graph.facebook.com")
     # Meta panelinde "Valid OAuth Redirect URIs" alanına yazılan adres: <public_base_url>/auth/callback
     public_base_url: str = Field(default="http://localhost:8000")

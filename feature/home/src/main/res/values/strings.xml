@@ -14,4 +14,5 @@
     <string name="home_recent_downloads">Recent downloads</string>
     <string name="home_downloads_empty_title">Nothing saved yet</string>
     <string name="home_downloads_empty_body">Media you save will appear here and in your phone\'s gallery.</string>
+    <string name="home_recent_profiles">Recently viewed accounts</string>
 </resources>

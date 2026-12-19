@@ -27,6 +27,8 @@ class FavoritesViewModelTest {
     )
     private val repo = object : FavoritesRepository {
         override val favorites = state
+        override fun isFavorite(username: String) = kotlinx.coroutines.flow.flowOf(false)
+        override suspend fun add(username: String, displayName: String?, profilePictureUrl: String?) = Unit
         override suspend fun remove(username: String) = state.update { list -> list.filterNot { it.username == username } }
         override suspend fun clear() { state.value = emptyList() }
     }

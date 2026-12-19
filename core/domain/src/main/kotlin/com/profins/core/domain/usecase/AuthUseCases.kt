@@ -7,6 +7,7 @@ import com.profins.core.domain.model.LoginRequest
 import com.profins.core.domain.repository.AuthRepository
 import com.profins.core.domain.repository.DownloadRepository
 import com.profins.core.domain.repository.FavoritesRepository
+import com.profins.core.domain.repository.RecentProfilesRepository
 import com.profins.core.domain.repository.UserPreferencesRepository
 import javax.inject.Inject
 
@@ -29,16 +30,18 @@ class SignOutUseCase @Inject constructor(private val auth: AuthRepository) {
     suspend operator fun invoke() = auth.signOut()
 }
 
-/** Ayarlar > Tüm verileri sil: token, tercihler, favoriler ve indirme geçmişi silinir; galerideki dosyalar kalır. */
+/** Ayarlar > Tüm verileri sil: token, tercihler, favoriler, son görüntülenenler ve indirme geçmişi silinir; galerideki dosyalar kalır. */
 class ClearAllDataUseCase @Inject constructor(
     private val auth: AuthRepository,
     private val preferences: UserPreferencesRepository,
     private val favorites: FavoritesRepository,
     private val downloads: DownloadRepository,
+    private val recentProfiles: RecentProfilesRepository,
 ) {
     suspend operator fun invoke() {
         auth.signOut()
         downloads.clearHistory()
+        recentProfiles.clear()
         favorites.clear()
         preferences.clear()
     }

@@ -48,6 +48,8 @@ class HomeViewModelTest {
     }
     private val favoritesRepo = object : FavoritesRepository {
         override val favorites = this@HomeViewModelTest.favorites
+        override fun isFavorite(username: String) = kotlinx.coroutines.flow.flowOf(false)
+        override suspend fun add(username: String, displayName: String?, profilePictureUrl: String?) = Unit
         override suspend fun remove(username: String) = Unit
         override suspend fun clear() = Unit
     }
@@ -64,6 +66,12 @@ class HomeViewModelTest {
         override suspend fun clearHistory() = Unit
     }
 
+    private val recentRepo = object : com.profins.core.domain.repository.RecentProfilesRepository {
+        override val recent = MutableStateFlow(emptyList<com.profins.core.domain.model.RecentProfile>())
+        override suspend fun record(username: String, name: String?, profilePictureUrl: String?) = Unit
+        override suspend fun clear() = Unit
+    }
+
     private fun download(id: Long, status: DownloadStatus, completedAt: Long?) = DownloadItem(
         id, "m$id", "original", MediaType.IMAGE, MediaCategory.PHOTOS, status, "f.jpg", null, 0, null,
         if (status == DownloadStatus.COMPLETED) "content://x/$id" else null, null, 0, completedAt,
@@ -75,7 +83,7 @@ class HomeViewModelTest {
 
     @Test
     fun `state follows session and favorites`() = runTest {
-        val vm = HomeViewModel(auth, favoritesRepo, downloadsRepo)
+        val vm = HomeViewModel(auth, favoritesRepo, downloadsRepo, recentRepo)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         assertEquals(true, vm.uiState.value.loading)
 
