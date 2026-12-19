@@ -66,6 +66,10 @@ class ProfileViewModelTest {
     private val favoriteState = MutableStateFlow(emptyList<FavoriteAccount>())
     private val favorites = object : FavoritesRepository {
         override val favorites = favoriteState
+        override suspend fun setNotificationsEnabled(username: String, enabled: Boolean) = Unit
+        override suspend fun setAutoSaveEnabled(username: String, enabled: Boolean) = Unit
+        override suspend fun move(username: String, offset: Int) = Unit
+        override suspend fun markChecked(username: String, lastSeenMediaId: String?, checkedAtEpochMillis: Long) = Unit
         override fun isFavorite(username: String) = favoriteState.map { list -> list.any { it.username == username } }
         override suspend fun add(username: String, displayName: String?, profilePictureUrl: String?) {
             favoriteState.value += FavoriteAccount(username, displayName, profilePictureUrl, true, false, 0)

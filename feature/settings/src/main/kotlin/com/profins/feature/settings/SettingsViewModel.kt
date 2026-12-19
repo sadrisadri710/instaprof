@@ -2,6 +2,7 @@ package com.profins.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.profins.core.domain.model.MagnetInterval
 import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.model.ThemeMode
 import com.profins.core.domain.model.UserPreferences
@@ -44,6 +45,10 @@ class SettingsViewModel @Inject constructor(
     fun setDynamicColor(enabled: Boolean) = launch { preferencesRepository.setDynamicColor(enabled) }
 
     fun setWifiOnly(enabled: Boolean) = launch { preferencesRepository.setDownloadOnWifiOnly(enabled) }
+
+    fun setMagnetInterval(interval: MagnetInterval) = launch { preferencesRepository.setMagnetInterval(interval) }
+
+    fun setStoryArchive(enabled: Boolean) = launch { preferencesRepository.setStoryArchiveEnabled(enabled) }
 
     fun signOut() = launch { signOutUseCase() }
 

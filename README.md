@@ -42,6 +42,16 @@ DataStore, Retrofit/OkHttp, kotlinx.serialization, Coil 3, Navigation Compose (t
 - Bağlantıdan gönderi açılamaz (API desteklemez); bağlantıda kullanıcı adı varsa o profil açılır.
 - Profil fotoğrafı, API'nin verdiği çözünürlükte kaydedilir.
 
+## Favoriler ve Story Magnet (4. aşama)
+
+- Favori başına bildirim ve otomatik kaydetme anahtarı, yukarı/aşağı sıralama, son kontrol zamanı (Room v4).
+- `MagnetWorker` (WorkManager, 6/12/24 saatte bir, Ayarlar'dan): bildirim veya otomatik kaydetme açık
+  favorileri Business Discovery ile kontrol eder. İlk kontrol yalnızca başlangıç noktası kaydeder; sonra
+  son görülen gönderiden yeni olanlar bildirilir, otomatik kaydetme açıksa indirilir. Bir çalışmada en
+  fazla 25 hesap, en uzun süredir bakılmayan önce; hız sınırında çalışma durur.
+- `StoryArchiveWorker` (6 saatte bir, isteğe bağlı): kendi aktif hikâyelerini "Hikâyeler" klasörüne kaydeder.
+- İşler ağ (Yalnızca Wi-Fi ayarına uyar), pil ve depolama kısıtlarıyla çalışır; çıkışta ve "Tüm verileri sil"de kaldırılır.
+
 ## Yapılandırma
 
 `local.properties` (depoya eklenmez) veya ortam değişkenleri:

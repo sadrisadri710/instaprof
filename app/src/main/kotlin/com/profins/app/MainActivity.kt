@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.profins.app.ui.ProfinsApp
 import com.profins.core.designsystem.theme.ProfinsTheme
 import com.profins.core.domain.model.ThemeMode
+import com.profins.core.download.MagnetNotifier
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -71,6 +72,8 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         viewModel.handleIntentData(intent?.data)
+        viewModel.openProfileFromNotification(intent?.getStringExtra(MagnetNotifier.EXTRA_OPEN_PROFILE))
+        intent?.removeExtra(MagnetNotifier.EXTRA_OPEN_PROFILE)
         val shared = SharedMediaIntent.uris(intent)
         if (shared.isEmpty()) return
         val needsLegacyPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&

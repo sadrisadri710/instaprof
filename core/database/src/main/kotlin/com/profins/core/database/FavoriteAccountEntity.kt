@@ -13,4 +13,6 @@ data class FavoriteAccountEntity(
     @ColumnInfo(name = "auto_save_enabled") val autoSaveEnabled: Boolean = false,
     @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "added_at") val addedAtEpochMillis: Long,
+    @ColumnInfo(name = "last_seen_media_id") val lastSeenMediaId: String? = null,
+    @ColumnInfo(name = "last_checked_at") val lastCheckedAtEpochMillis: Long? = null,
 )

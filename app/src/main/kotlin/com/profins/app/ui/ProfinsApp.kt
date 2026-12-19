@@ -79,7 +79,13 @@ fun ProfinsApp(state: MainUiState.Ready, viewModel: MainViewModel, appVersion: S
         if (onboarding) {
             OnboardingEntry()
         } else {
-            MainScaffold(appVersion = appVersion, onConnect = viewModel::connect)
+            val pendingProfile by viewModel.pendingProfile.collectAsStateWithLifecycle()
+            MainScaffold(
+                appVersion = appVersion,
+                onConnect = viewModel::connect,
+                pendingProfile = pendingProfile,
+                onPendingProfileConsumed = viewModel::consumePendingProfile,
+            )
             val failed = progress as? LoginProgress.Failed
             if (failed != null) AuthErrorDialog(failed.error, viewModel::dismissLoginError)
         }
@@ -93,8 +99,19 @@ fun ProfinsApp(state: MainUiState.Ready, viewModel: MainViewModel, appVersion: S
 }
 
 @Composable
-private fun MainScaffold(appVersion: String, onConnect: () -> Unit) {
+private fun MainScaffold(
+    appVersion: String,
+    onConnect: () -> Unit,
+    pendingProfile: String? = null,
+    onPendingProfileConsumed: () -> Unit = {},
+) {
     val navController = rememberNavController()
+    LaunchedEffect(pendingProfile) {
+        if (pendingProfile != null) {
+            navController.navigate(ProfileRoute(pendingProfile)) { launchSingleTop = true }
+            onPendingProfileConsumed()
+        }
+    }
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
     val showBottomBar = destination?.hasRoute(LegalRoute::class) != true && destination?.hasRoute(MediaViewerRoute::class) != true

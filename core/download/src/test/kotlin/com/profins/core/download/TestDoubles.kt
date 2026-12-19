@@ -52,5 +52,7 @@ class FakePrefs : UserPreferencesRepository {
     override suspend fun setDynamicColor(enabled: Boolean) = state.update { it.copy(dynamicColor = enabled) }
     override suspend fun setOnboardingCompleted(completed: Boolean) = state.update { it.copy(onboardingCompleted = completed) }
     override suspend fun setDownloadOnWifiOnly(enabled: Boolean) = state.update { it.copy(downloadOnWifiOnly = enabled) }
+    override suspend fun setMagnetInterval(interval: com.profins.core.domain.model.MagnetInterval) = state.update { it.copy(magnetInterval = interval) }
+    override suspend fun setStoryArchiveEnabled(enabled: Boolean) = state.update { it.copy(storyArchiveEnabled = enabled) }
     override suspend fun clear() { state.value = UserPreferences() }
 }

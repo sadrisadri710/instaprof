@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.profins.core.designsystem.theme.ProfinsTheme
 import com.profins.core.domain.model.ConnectedAccount
 import com.profins.core.domain.model.SessionState
+import com.profins.core.domain.model.MagnetInterval
 import com.profins.core.domain.model.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -28,6 +29,8 @@ class SettingsScreenTest {
         var theme: ThemeMode? = null
         var signedOut = false
         var deleted = false
+        var magnet: MagnetInterval? = null
+        var archive: Boolean? = null
         compose.setContent {
             ProfinsTheme(dynamicColor = false) {
                 SettingsScreen(
@@ -38,6 +41,8 @@ class SettingsScreenTest {
                     onDynamicColorChange = {},
                     onConnectClick = {},
                     onSignOut = { signedOut = true },
+                    onMagnetIntervalChange = { magnet = it },
+                    onStoryArchiveChange = { archive = it },
                     onDeleteAll = { deleted = true },
                     onOpenLegal = {},
                 )
@@ -48,6 +53,10 @@ class SettingsScreenTest {
         assertEquals(ThemeMode.DARK, theme)
         compose.onNodeWithTag("signOut").performScrollTo().performClick()
         assertTrue(signedOut)
+        compose.onNodeWithTag("magnet_HOURS_12").performScrollTo().performClick()
+        assertEquals(MagnetInterval.HOURS_12, magnet)
+        compose.onNodeWithTag("storyArchive").performScrollTo().performClick()
+        assertEquals(true, archive)
         compose.onNodeWithTag("clearAll").performScrollTo().performClick()
         compose.onNodeWithTag("confirmDelete").performClick()
         assertTrue(deleted)

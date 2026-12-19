@@ -48,6 +48,10 @@ class HomeViewModelTest {
     }
     private val favoritesRepo = object : FavoritesRepository {
         override val favorites = this@HomeViewModelTest.favorites
+        override suspend fun setNotificationsEnabled(username: String, enabled: Boolean) = Unit
+        override suspend fun setAutoSaveEnabled(username: String, enabled: Boolean) = Unit
+        override suspend fun move(username: String, offset: Int) = Unit
+        override suspend fun markChecked(username: String, lastSeenMediaId: String?, checkedAtEpochMillis: Long) = Unit
         override fun isFavorite(username: String) = kotlinx.coroutines.flow.flowOf(false)
         override suspend fun add(username: String, displayName: String?, profilePictureUrl: String?) = Unit
         override suspend fun remove(username: String) = Unit

@@ -53,6 +53,8 @@ class AuthUseCasesTest {
         override suspend fun setDynamicColor(enabled: Boolean) = state.update { it.copy(dynamicColor = enabled) }
         override suspend fun setOnboardingCompleted(completed: Boolean) = state.update { it.copy(onboardingCompleted = completed) }
         override suspend fun setDownloadOnWifiOnly(enabled: Boolean) = state.update { it.copy(downloadOnWifiOnly = enabled) }
+        override suspend fun setMagnetInterval(interval: com.profins.core.domain.model.MagnetInterval) = state.update { it.copy(magnetInterval = interval) }
+        override suspend fun setStoryArchiveEnabled(enabled: Boolean) = state.update { it.copy(storyArchiveEnabled = enabled) }
         override suspend fun clear() { state.value = UserPreferences() }
     }
 
@@ -61,6 +63,10 @@ class AuthUseCasesTest {
         override val favorites: Flow<List<FavoriteAccount>> = MutableStateFlow(emptyList())
         override fun isFavorite(username: String): Flow<Boolean> = MutableStateFlow(false)
         override suspend fun add(username: String, displayName: String?, profilePictureUrl: String?) = Unit
+        override suspend fun setNotificationsEnabled(username: String, enabled: Boolean) = Unit
+        override suspend fun setAutoSaveEnabled(username: String, enabled: Boolean) = Unit
+        override suspend fun move(username: String, offset: Int) = Unit
+        override suspend fun markChecked(username: String, lastSeenMediaId: String?, checkedAtEpochMillis: Long) = Unit
         override suspend fun remove(username: String) = Unit
         override suspend fun clear() { cleared = true }
     }

@@ -10,6 +10,7 @@ import com.profins.core.domain.model.ImportResult
 import com.profins.core.domain.model.FavoriteAccount
 import com.profins.core.domain.model.LoginProgress
 import com.profins.core.domain.model.LoginRequest
+import com.profins.core.domain.model.MagnetInterval
 import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.model.ThemeMode
 import com.profins.core.domain.model.UserPreferences
@@ -49,6 +50,10 @@ interface UserPreferencesRepository {
 
     suspend fun setDownloadOnWifiOnly(enabled: Boolean)
 
+    suspend fun setMagnetInterval(interval: MagnetInterval)
+
+    suspend fun setStoryArchiveEnabled(enabled: Boolean)
+
     suspend fun clear()
 }
 
@@ -58,6 +63,15 @@ interface FavoritesRepository {
     fun isFavorite(username: String): Flow<Boolean>
 
     suspend fun add(username: String, displayName: String?, profilePictureUrl: String?)
+
+    suspend fun setNotificationsEnabled(username: String, enabled: Boolean)
+
+    suspend fun setAutoSaveEnabled(username: String, enabled: Boolean)
+
+    /** Hesabı listede [offset] kadar yukarı (-) veya aşağı (+) taşır. */
+    suspend fun move(username: String, offset: Int)
+
+    suspend fun markChecked(username: String, lastSeenMediaId: String?, checkedAtEpochMillis: Long)
 
     suspend fun remove(username: String)
 
@@ -105,4 +119,11 @@ interface RecentProfilesRepository {
     suspend fun record(username: String, name: String?, profilePictureUrl: String?)
 
     suspend fun clear()
+}
+
+/** Arka plan işlerini (Story Magnet, hikâye arşivi) ayarlara göre kurar veya kaldırır. */
+interface BackgroundSyncScheduler {
+    fun apply(preferences: UserPreferences, signedIn: Boolean)
+
+    fun cancelAll()
 }

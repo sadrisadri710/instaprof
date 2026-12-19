@@ -7,4 +7,7 @@ data class FavoriteAccount(
     val notificationsEnabled: Boolean,
     val autoSaveEnabled: Boolean,
     val sortOrder: Int,
+    /** Son kontrolde görülen en yeni gönderi; yeni gönderiler bundan sonrakilerdir. */
+    val lastSeenMediaId: String? = null,
+    val lastCheckedAtEpochMillis: Long? = null,
 )

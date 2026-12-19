@@ -3,4 +3,15 @@
     <string name="download_channel_name">Downloads</string>
     <string name="download_channel_desc">Progress of large downloads</string>
     <string name="download_notification_title">Saving %1$s</string>
+    <string name="magnet_channel_name">New posts</string>
+    <string name="magnet_channel_desc">New posts from favorite accounts (Story Magnet)</string>
+    <plurals name="magnet_new_posts">
+        <item quantity="one">\@%1$s shared a new post</item>
+        <item quantity="other">\@%1$s shared %2$d new posts</item>
+    </plurals>
+    <plurals name="magnet_auto_saved">
+        <item quantity="one">%d file is being saved automatically.</item>
+        <item quantity="other">%d files are being saved automatically.</item>
+    </plurals>
+    <string name="magnet_tap_to_open">Tap to view.</string>
 </resources>

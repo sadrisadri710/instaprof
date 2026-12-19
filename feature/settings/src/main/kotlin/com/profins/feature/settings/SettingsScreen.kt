@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -52,6 +53,7 @@ import com.profins.core.designsystem.component.AccountAvatar
 import com.profins.core.designsystem.component.ProfinsCard
 import com.profins.core.designsystem.theme.Spacing
 import com.profins.core.domain.model.SessionState
+import com.profins.core.domain.model.MagnetInterval
 import com.profins.core.domain.model.ThemeMode
 
 enum class LegalDocument(@StringRes val title: Int, @StringRes val body: Int) {
@@ -80,6 +82,8 @@ fun SettingsEntry(
         onThemeChange = viewModel::setTheme,
         onDynamicColorChange = viewModel::setDynamicColor,
         onWifiOnlyChange = viewModel::setWifiOnly,
+        onMagnetIntervalChange = viewModel::setMagnetInterval,
+        onStoryArchiveChange = viewModel::setStoryArchive,
         onConnectClick = onConnectClick,
         onSignOut = viewModel::signOut,
         onDeleteAll = viewModel::deleteAllData,
@@ -95,6 +99,8 @@ fun SettingsScreen(
     onThemeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onWifiOnlyChange: (Boolean) -> Unit = {},
+    onMagnetIntervalChange: (MagnetInterval) -> Unit = {},
+    onStoryArchiveChange: (Boolean) -> Unit = {},
     onConnectClick: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAll: () -> Unit,
@@ -181,6 +187,42 @@ fun SettingsScreen(
             )
         }
 
+        SectionTitle(R.string.settings_magnet)
+        ProfinsCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Spacing.sm)) {
+            Text(
+                stringResource(R.string.settings_magnet_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            )
+            Column(Modifier.selectableGroup()) {
+                MagnetInterval.entries.forEach { interval ->
+                    val selected = state.preferences.magnetInterval == interval
+                    ListItem(
+                        headlineContent = { Text(intervalLabel(interval)) },
+                        leadingContent = { RadioButton(selected = selected, onClick = null) },
+                        colors = itemColors,
+                        modifier = Modifier
+                            .selectable(selected = selected, role = Role.RadioButton) { onMagnetIntervalChange(interval) }
+                            .testTag("magnet_${interval.name}"),
+                    )
+                }
+            }
+            HorizontalDivider(Modifier.padding(horizontal = Spacing.lg))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_story_archive)) },
+                supportingContent = { Text(stringResource(R.string.settings_story_archive_desc)) },
+                trailingContent = {
+                    Switch(
+                        checked = state.preferences.storyArchiveEnabled,
+                        onCheckedChange = onStoryArchiveChange,
+                        modifier = Modifier.testTag("storyArchive"),
+                    )
+                },
+                colors = itemColors,
+            )
+        }
+
         SectionTitle(R.string.settings_privacy)
         ProfinsCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Spacing.sm)) {
             LegalDocument.entries.forEach { doc ->
@@ -224,6 +266,11 @@ fun SettingsScreen(
         )
     }
 }
+
+@Composable
+private fun intervalLabel(interval: MagnetInterval): String =
+    if (interval == MagnetInterval.OFF) stringResource(R.string.settings_magnet_off)
+    else pluralStringResource(R.plurals.settings_magnet_every, interval.hours, interval.hours)
 
 @Composable
 private fun SectionTitle(@StringRes title: Int) {

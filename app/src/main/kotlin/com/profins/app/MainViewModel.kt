@@ -69,6 +69,19 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { completeLogin(redirect) }
     }
 
+    private val profileRequests = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    /** Story Magnet bildirimine dokunulunca açılacak profil. */
+    val pendingProfile: StateFlow<String?> = profileRequests
+
+    fun openProfileFromNotification(username: String?) {
+        if (!username.isNullOrBlank()) profileRequests.value = username
+    }
+
+    fun consumePendingProfile() {
+        profileRequests.value = null
+    }
+
     fun dismissLoginError() = auth.clearLoginError()
 
     private val importResults = Channel<ImportResult?>(Channel.BUFFERED)
