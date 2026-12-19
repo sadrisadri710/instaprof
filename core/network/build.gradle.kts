@@ -20,7 +20,9 @@ fun config(name: String, env: String): String =
 
 android {
     namespace = "com.profins.core.network"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 26

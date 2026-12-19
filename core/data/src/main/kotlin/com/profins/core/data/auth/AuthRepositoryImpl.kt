@@ -66,14 +66,15 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun completeLogin(redirect: AuthRedirect): AuthResult<ConnectedAccount> {
         progress.value = LoginProgress.InProgress
         val pending = store.consumePendingLogin()
+        val returnedState = redirect.state
         val stateValid = pending != null &&
-            redirect.state != null &&
-            constantTimeEquals(pending.state, redirect.state) &&
+            returnedState != null &&
+            constantTimeEquals(pending.state, returnedState) &&
             time.nowEpochSeconds() - pending.createdAtEpochSeconds <= STATE_TTL_SECONDS
         if (!stateValid) return fail(AuthError.StateMismatch)
 
-        if (redirect.error != null) {
-            return fail(if (redirect.error in CANCEL_ERRORS) AuthError.Cancelled else AuthError.Unknown(redirect.error))
+        redirect.error?.let { error ->
+            return fail(if (error in CANCEL_ERRORS) AuthError.Cancelled else AuthError.Unknown(error))
         }
         val code = redirect.code?.takeIf { it.isNotBlank() } ?: return fail(AuthError.InvalidCode)
 

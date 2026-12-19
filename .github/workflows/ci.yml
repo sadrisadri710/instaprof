@@ -20,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK 37.1
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
       - name: Derle, birim testleri ve lint
         run: ./gradlew assembleDebug testDebugUnitTest :core:domain:test lintDebug --stacktrace
       - name: Test raporları

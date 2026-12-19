@@ -49,3 +49,6 @@ mesajı gösterir. Meta App Secret yalnızca backend ortamında durur.
 ./gradlew assembleDebug testDebugUnitTest :core:domain:test
 cd backend && pip install -r requirements-dev.txt && pytest
 ```
+
+Gereksinimler: JDK 17+ (CI'da 21), Android SDK platform 37.1 (`compileSdk 37.1`, `targetSdk 36`,
+`minSdk 26`). Sürümler `gradle/libs.versions.toml` içinde (AGP 9.5.3, Kotlin 2.4.21, Gradle 9.9.4).
