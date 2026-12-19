@@ -3,6 +3,7 @@ package com.profins.feature.settings
 import android.os.Build
 import android.widget.Toast
 import coil3.SingletonImageLoader
+import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -59,6 +60,8 @@ import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.model.MagnetInterval
 import com.profins.core.domain.model.ThemeMode
 
+/** Rota argümanı: küçültülmüş sürümde adı korunmalı (navigasyon sınıfı adıyla bulur). */
+@Keep
 enum class LegalDocument(@StringRes val title: Int, @StringRes val body: Int) {
     PRIVACY(R.string.settings_privacy_policy, R.string.legal_privacy_body),
     TERMS(R.string.settings_terms, R.string.legal_terms_body),
