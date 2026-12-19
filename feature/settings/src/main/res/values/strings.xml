@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_not_connected">No account connected</string>
+    <string name="settings_connect">Connect with Facebook</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Use wallpaper colours</string>
+    <string name="settings_dynamic_color_desc">Material You colours on Android 12 and later</string>
+    <string name="settings_downloads">Downloads</string>
+    <string name="settings_wifi_only">Download on Wi-Fi only</string>
+    <string name="settings_wifi_only_desc">New downloads wait for a Wi-Fi connection</string>
+    <string name="settings_privacy">Privacy and data</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_terms">Terms of use</string>
+    <string name="settings_clear_all">Delete all data</string>
+    <string name="settings_clear_all_desc">Removes your sign-in, favourites, settings and download history from this device</string>
+    <string name="settings_clear_all_confirm_title">Delete all data?</string>
+    <string name="settings_clear_all_confirm_body">You will be signed out and your favourites, settings and download history will be removed. Files already saved to your gallery are kept unless you tick the box below.</string>
+    <string name="settings_clear_all_files">Also delete the files Profins saved to your gallery</string>
+    <string name="settings_delete">Delete</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_cleared">All data deleted</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_back">Back</string>
+
+    <string name="legal_privacy_body">Profins (\"the app\") is an archive and follow tool for Instagram professional accounts. It works only through Meta\'s official Instagram APIs.\n\nWhat we collect\n• Your Instagram password: never. You sign in on Meta\'s own page.\n• Access token: stored only on your device, encrypted with a key held in the Android Keystore. It is excluded from backups.\n• Favourites, settings and download history: stored only on your device.\n• Story Magnet and story archive: only if you turn them on, your device connects to Meta\'s official API in the background to check your favourites and your own stories. Results stay on your device.\n• Analytics and advertising: none.\n\nOur server\nA small token service exchanges the sign-in code for an access token, because Meta requires a secret that must not be inside the app. It does not store tokens, media or any personal data.\n\nThird parties\nThe app talks directly to Meta (graph.facebook.com) to read data you authorised. Meta\'s own privacy policy applies to that data.\n\nDeleting your data\nSettings → Delete all data removes everything the app stores on your device. Uninstalling the app does the same. You can also remove Profins from Facebook Settings → Apps and Websites; Meta then notifies our server, which holds no data to delete.\n\nThis policy will be published at a public URL before release, together with a contact address.</string>
+    <string name="legal_terms_body">By using Profins you agree to the following.\n\n• Profins uses only Instagram\'s official APIs and shows only content your account is authorised to access. It cannot show private accounts or other people\'s stories.\n• You are responsible for how you use media you save. Respect the rights of content owners and Instagram\'s Terms of Use; save other people\'s content only when you have the right to.\n• Instagram and Facebook are trademarks of Meta Platforms, Inc. Profins is not affiliated with or endorsed by Meta.\n• Features depend on Meta\'s APIs and may change or stop working if Meta changes them.\n• The app is provided \"as is\", without warranty.</string>
+    <string name="settings_magnet">Story Magnet</string>
+    <string name="settings_magnet_desc">Checks favorite accounts with notifications or auto-save turned on for new posts at regular intervals. Public professional accounts\' posts only; other people\'s stories aren\'t in the official API.</string>
+    <string name="settings_magnet_off">Off</string>
+    <plurals name="settings_magnet_every">
+        <item quantity="one">Every hour</item>
+        <item quantity="other">Every %d hours</item>
+    </plurals>
+    <string name="settings_story_archive">Archive my stories automatically</string>
+    <string name="settings_story_archive_desc">Your own active stories are saved to the Stories folder before they expire (checked every 6 hours).</string>
+</resources>

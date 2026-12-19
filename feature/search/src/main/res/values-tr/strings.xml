@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Ara</string>
+    <string name="search_hint">Kullanıcı adı, profil veya gönderi bağlantısı</string>
+    <string name="search_clear">Temizle</string>
+    <string name="search_intro">Bir kullanıcı adı yaz ya da profil, gönderi veya Reels bağlantısı yapıştır.</string>
+    <string name="search_result_username">Hesap: \@%1$s</string>
+    <string name="search_result_post">Gönderi bağlantısı (kod %1$s)</string>
+    <string name="search_result_reel">Reels bağlantısı (kod %1$s)</string>
+    <string name="search_result_owner">Paylaşan: \@%1$s</string>
+    <string name="search_result_story">\@%1$s hesabının hikâye bağlantısı</string>
+    <string name="search_story_note">Başkalarının hikâyeleri Instagram\'ın resmi API\'siyle görüntülenemez. Profins bunun yerine hesabın herkese açık profilini arar.</string>
+    <string name="search_invalid">Bu bir Instagram kullanıcı adı veya bağlantısı gibi görünmüyor.</string>
+    <string name="search_open_profile">Profili aç</string>
+    <string name="search_open_owner">\@%1$s profilini aç</string>
+    <string name="search_post_no_owner">Instagram\'ın resmi API\'si bağlantıdan gönderi açmaya izin vermiyor. Gönderiyi paylaşan hesabın kullanıcı adını yazarsan profilinden indirebilirsin.</string>
+    <string name="search_post_note">Gönderi, paylaşan hesabın profilinde listelenir; oradan indirebilirsin.</string>
+    <string name="search_professional_note">Yalnızca herkese açık işletme ve içerik üreticisi hesapları görüntülenebilir.</string>
+    <string name="search_recent">Son bakılanlar</string>
+    <string name="search_recent_clear">Temizle</string>
+</resources>

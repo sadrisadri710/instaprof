@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_title">Favoriler</string>
+    <string name="favorites_empty_title">Henüz favori yok</string>
+    <string name="favorites_empty_body">Arama\'dan bir hesap bul ve yeni gönderilerden haberdar olmak için favorilere ekle.</string>
+    <string name="favorites_remove">%1$s hesabını kaldır</string>
+    <string name="favorites_notify">Yeni gönderi bildirimi</string>
+    <string name="favorites_auto_save">Yeni gönderileri otomatik kaydet</string>
+    <string name="favorites_auto_save_desc">Yalnızca Instagram\'ın dosyasını verdiği medya kaydedilir.</string>
+    <string name="favorites_move_up">%1$s yukarı taşı</string>
+    <string name="favorites_move_down">%1$s aşağı taşı</string>
+    <string name="favorites_last_checked">Son kontrol: %1$s</string>
+    <string name="favorites_never_checked">Henüz kontrol edilmedi</string>
+    <string name="favorites_magnet_off">Story Magnet kapalı. Yeni gönderi kontrolü için Ayarlar\'dan bir sıklık seç.</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_account">Hesap</string>
+    <string name="settings_not_connected">Bağlı hesap yok</string>
+    <string name="settings_connect">Facebook ile bağlan</string>
+    <string name="settings_sign_out">Çıkış yap</string>
+    <string name="settings_appearance">Görünüm</string>
+    <string name="settings_theme_system">Sistem varsayılanı</string>
+    <string name="settings_theme_light">Açık</string>
+    <string name="settings_theme_dark">Koyu</string>
+    <string name="settings_dynamic_color">Duvar kâğıdı renklerini kullan</string>
+    <string name="settings_dynamic_color_desc">Android 12 ve üzerinde Material You renkleri</string>
+    <string name="settings_downloads">İndirmeler</string>
+    <string name="settings_wifi_only">Yalnızca Wi-Fi ile indir</string>
+    <string name="settings_wifi_only_desc">Yeni indirmeler Wi-Fi bağlantısını bekler</string>
+    <string name="settings_privacy">Gizlilik ve veriler</string>
+    <string name="settings_privacy_policy">Gizlilik politikası</string>
+    <string name="settings_terms">Kullanım koşulları</string>
+    <string name="settings_clear_all">Tüm verileri sil</string>
+    <string name="settings_clear_all_desc">Girişini, favorilerini, ayarlarını ve indirme geçmişini bu cihazdan kaldırır</string>
+    <string name="settings_clear_all_confirm_title">Tüm veriler silinsin mi?</string>
+    <string name="settings_clear_all_confirm_body">Oturumun kapatılır; favorilerin, ayarların ve indirme geçmişin silinir. Galeriye kaydedilmiş dosyalar, aşağıdaki kutuyu işaretlemezsen korunur.</string>
+    <string name="settings_clear_all_files">Profins\'in galeriye kaydettiği dosyaları da sil</string>
+    <string name="settings_delete">Sil</string>
+    <string name="settings_cancel">Vazgeç</string>
+    <string name="settings_cleared">Tüm veriler silindi</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="settings_version">Sürüm %1$s</string>
+    <string name="settings_back">Geri</string>
+
+    <string name="legal_privacy_body">Profins (\"uygulama\"), Instagram profesyonel hesapları için bir arşiv ve takip aracıdır. Yalnızca Meta\'nın resmi Instagram API\'leri üzerinden çalışır.\n\nNeleri topluyoruz\n• Instagram şifren: asla. Girişi Meta\'nın kendi sayfasında yaparsın.\n• Erişim token\'ı: yalnızca cihazında, Android Keystore\'daki bir anahtarla şifrelenmiş olarak saklanır. Yedeklemelere dahil edilmez.\n• Favoriler, ayarlar ve indirme geçmişi: yalnızca cihazında saklanır.\n• Story Magnet ve hikâye arşivi: yalnızca sen açarsan, cihazın arka planda Meta\'nın resmi API\'sine bağlanıp favorilerini ve kendi hikâyelerini kontrol eder. Sonuçlar cihazında kalır.\n• Analitik ve reklam: yok.\n\nSunucumuz\nKüçük bir token servisi, giriş kodunu erişim token\'ına çevirir; çünkü Meta, uygulamanın içinde bulunmaması gereken bir gizli anahtar ister. Bu servis token, medya veya kişisel veri saklamaz.\n\nÜçüncü taraflar\nUygulama, izin verdiğin verileri okumak için doğrudan Meta ile (graph.facebook.com) konuşur. Bu veriler için Meta\'nın gizlilik politikası geçerlidir.\n\nVerilerini silme\nAyarlar → Tüm verileri sil, uygulamanın cihazında sakladığı her şeyi kaldırır. Uygulamayı kaldırmak da aynı sonucu verir. Profins\'i Facebook Ayarlar → Uygulamalar ve Web Siteleri bölümünden de kaldırabilirsin; Meta bunu sunucumuza bildirir, sunucuda silinecek veri yoktur.\n\nBu politika yayından önce bir iletişim adresiyle birlikte herkese açık bir adreste yayımlanacaktır.</string>
+    <string name="legal_terms_body">Profins\'i kullanarak aşağıdakileri kabul edersin.\n\n• Profins yalnızca Instagram\'ın resmi API\'lerini kullanır ve yalnızca hesabının erişim yetkisi olan içerikleri gösterir. Özel hesapları veya başkalarının hikâyelerini gösteremez.\n• Kaydettiğin medyayı nasıl kullandığından sen sorumlusun. İçerik sahiplerinin haklarına ve Instagram Kullanım Koşulları\'na saygı göster; başkalarının içeriğini yalnızca hakkın varsa kaydet.\n• Instagram ve Facebook, Meta Platforms, Inc. şirketinin ticari markalarıdır. Profins, Meta ile bağlantılı değildir ve Meta tarafından onaylanmamıştır.\n• Özellikler Meta\'nın API\'lerine bağlıdır; Meta bunları değiştirirse özellikler değişebilir veya çalışmayabilir.\n• Uygulama \"olduğu gibi\", herhangi bir garanti olmadan sunulur.</string>
+    <string name="settings_magnet">Story Magnet</string>
+    <string name="settings_magnet_desc">Bildirimi veya otomatik kaydetmesi açık favori hesapları belirli aralıklarla yeni gönderi için kontrol eder. Yalnızca herkese açık profesyonel hesapların gönderileri; başkalarının hikâyeleri resmi API\'de yok.</string>
+    <string name="settings_magnet_off">Kapalı</string>
+    <plurals name="settings_magnet_every">
+        <item quantity="one">%d saatte bir</item>
+        <item quantity="other">%d saatte bir</item>
+    </plurals>
+    <string name="settings_story_archive">Hikâyelerimi otomatik arşivle</string>
+    <string name="settings_story_archive_desc">Kendi aktif hikâyelerin 24 saat dolmadan Hikâyeler klasörüne kaydedilir (6 saatte bir kontrol).</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="downloads_title">İndirilenler</string>
+    <string name="downloads_tab_stories">Hikâyeler</string>
+    <string name="downloads_tab_reels">Reels</string>
+    <string name="downloads_tab_photos">Fotoğraflar</string>
+    <string name="downloads_tab_videos">Videolar</string>
+    <string name="downloads_tab_highlights">Öne Çıkanlar</string>
+    <string name="downloads_empty_title">Henüz kayıt yok: %1$s</string>
+    <string name="downloads_empty_body">Kaydedilen medya telefon galerisinde Pictures/Profins ve Movies/Profins klasörlerinde tutulur. Diğer uygulamalardan fotoğraf ve videoları Profins\'e paylaşarak da ekleyebilirsin.</string>
+    <string name="downloads_queue">Devam edenler</string>
+    <string name="downloads_status_queued">Bekliyor…</string>
+    <string name="downloads_status_queued_retry">Yeniden denemek için bekliyor…</string>
+    <string name="downloads_status_running">%1$s / %2$s</string>
+    <string name="downloads_status_running_unknown">%1$s indirildi</string>
+    <string name="downloads_cancel">İptal</string>
+    <string name="downloads_retry">Yeniden dene</string>
+    <string name="downloads_remove">Kaldır</string>
+    <string name="downloads_error_network">Bağlantı koptu. İnternete bağlanınca yeniden dene.</string>
+    <string name="downloads_error_source">Bu medya bağlantısının süresi dolmuş veya içerik kaldırılmış. Gönderiyi yeniden açıp tekrar dene.</string>
+    <string name="downloads_error_storage">Cihazda yeterli alan yok.</string>
+    <string name="downloads_error_permission">Profins\'in galeriye kaydetmesine izin ver, sonra yeniden dene.</string>
+    <string name="downloads_error_unknown">İndirme başarısız oldu.</string>
+    <string name="downloads_video">Video</string>
+    <string name="viewer_back">Geri</string>
+    <string name="viewer_share">Paylaş</string>
+    <string name="viewer_delete">Sil</string>
+    <string name="viewer_delete_title">Bu dosya silinsin mi?</string>
+    <string name="viewer_delete_body">Dosya Profins\'ten ve telefonunun galerisinden silinir.</string>
+    <string name="viewer_cancel">Vazgeç</string>
+    <string name="viewer_missing">Bu dosya artık mevcut değil.</string>
+</resources>

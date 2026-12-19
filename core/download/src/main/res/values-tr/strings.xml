@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_channel_name">İndirmeler</string>
+    <string name="download_channel_desc">Büyük indirmelerin ilerlemesi</string>
+    <string name="download_notification_title">%1$s kaydediliyor</string>
+    <string name="magnet_channel_name">Yeni gönderiler</string>
+    <string name="magnet_channel_desc">Favori hesapların yeni gönderileri (Story Magnet)</string>
+    <plurals name="magnet_new_posts">
+        <item quantity="one">\@%1$s yeni bir gönderi paylaştı</item>
+        <item quantity="other">\@%1$s %2$d yeni gönderi paylaştı</item>
+    </plurals>
+    <plurals name="magnet_auto_saved">
+        <item quantity="one">%d dosya otomatik kaydediliyor.</item>
+        <item quantity="other">%d dosya otomatik kaydediliyor.</item>
+    </plurals>
+    <string name="magnet_tap_to_open">Görmek için dokun.</string>
+</resources>

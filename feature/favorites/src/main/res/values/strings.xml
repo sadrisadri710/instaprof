@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_title">Favourites</string>
+    <string name="favorites_empty_title">No favourites yet</string>
+    <string name="favorites_empty_body">Find an account in Search and add it to favourites to get notified about new posts.</string>
+    <string name="favorites_remove">Remove %1$s</string>
+    <string name="favorites_notify">New post notifications</string>
+    <string name="favorites_auto_save">Save new posts automatically</string>
+    <string name="favorites_auto_save_desc">Only media Instagram provides a file for is saved.</string>
+    <string name="favorites_move_up">Move %1$s up</string>
+    <string name="favorites_move_down">Move %1$s down</string>
+    <string name="favorites_last_checked">Last checked: %1$s</string>
+    <string name="favorites_never_checked">Not checked yet</string>
+    <string name="favorites_magnet_off">Story Magnet is off. Choose a frequency in Settings to check for new posts.</string>
+</resources>
