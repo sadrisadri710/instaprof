@@ -53,6 +53,7 @@ android {
 
 dependencies {
     implementation(project(":core:designsystem"))
+    implementation(libs.androidx.profileinstaller)
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
     implementation(project(":core:download"))

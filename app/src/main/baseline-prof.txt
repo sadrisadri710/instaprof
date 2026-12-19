@@ -1,0 +1,13 @@
+# Profins başlangıç profili (elle yazıldı).
+# Uygulama kodunun açılış ve ilk ekranlarda kullanılan kısmı kurulumda önceden derlenir (AOT),
+# böylece soğuk açılışta JIT beklenmez. Compose, Room, WorkManager gibi kütüphaneler kendi profillerini taşır.
+# Not: Gerçek cihazda Macrobenchmark ile üretilmiş bir profil daha isabetli olur; emülatör olmadığı için bu sürüm genel kurallar içerir.
+HSPLcom/profins/app/**->**(**)**
+HSPLcom/profins/feature/home/**->**(**)**
+HSPLcom/profins/feature/onboarding/**->**(**)**
+HSPLcom/profins/core/designsystem/**->**(**)**
+HSPLcom/profins/core/data/**->**(**)**
+HSPLcom/profins/core/domain/**->**(**)**
+Lcom/profins/app/**;
+Lcom/profins/feature/home/**;
+Lcom/profins/core/designsystem/**;

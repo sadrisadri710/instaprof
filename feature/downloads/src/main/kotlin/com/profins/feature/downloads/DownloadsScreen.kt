@@ -157,7 +157,7 @@ fun DownloadsScreen(
                 )
             }
         } else {
-            items(state.visible, key = { it.id }) { item -> MediaThumbnail(item, onClick = { onOpenMedia(item.id) }) }
+            items(state.visible, key = { it.id }, contentType = { "thumb" }) { item -> MediaThumbnail(item, onClick = { onOpenMedia(item.id) }) }
         }
     }
 }

@@ -25,4 +25,7 @@ object DatabaseModule {
 
     @Provides
     fun provideRecentProfileDao(db: ProfinsDatabase): RecentProfileDao = db.recentProfileDao()
+
+    @Provides
+    fun provideProfileCacheDao(db: ProfinsDatabase): ProfileCacheDao = db.profileCacheDao()
 }

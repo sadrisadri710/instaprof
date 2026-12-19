@@ -49,6 +49,8 @@ data class MediaPage(val items: List<InstagramMedia>, val nextCursor: String?)
 
 data class ProfileContent(val profile: InstagramProfile, val media: MediaPage)
 
+data class CachedProfile(val content: ProfileContent, val cachedAtEpochMillis: Long)
+
 sealed interface InstagramError {
     /** Hesap bağlı değil; arama ve profil için Facebook ile giriş gerekir. */
     data object NotSignedIn : InstagramError

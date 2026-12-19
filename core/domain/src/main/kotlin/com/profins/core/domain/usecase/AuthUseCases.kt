@@ -7,6 +7,7 @@ import com.profins.core.domain.model.LoginRequest
 import com.profins.core.domain.repository.AuthRepository
 import com.profins.core.domain.repository.DownloadRepository
 import com.profins.core.domain.repository.FavoritesRepository
+import com.profins.core.domain.repository.InstagramRepository
 import com.profins.core.domain.repository.RecentProfilesRepository
 import com.profins.core.domain.repository.UserPreferencesRepository
 import javax.inject.Inject
@@ -37,11 +38,13 @@ class ClearAllDataUseCase @Inject constructor(
     private val favorites: FavoritesRepository,
     private val downloads: DownloadRepository,
     private val recentProfiles: RecentProfilesRepository,
+    private val instagram: InstagramRepository,
 ) {
     suspend operator fun invoke(deleteDownloadedFiles: Boolean = false) {
         auth.signOut()
         downloads.clearHistory(deleteDownloadedFiles)
         recentProfiles.clear()
+        instagram.clearCache()
         favorites.clear()
         preferences.clear()
     }

@@ -52,6 +52,15 @@ DataStore, Retrofit/OkHttp, kotlinx.serialization, Coil 3, Navigation Compose (t
 - `StoryArchiveWorker` (6 saatte bir, isteğe bağlı): kendi aktif hikâyelerini "Hikâyeler" klasörüne kaydeder.
 - İşler ağ (Yalnızca Wi-Fi ayarına uyar), pil ve depolama kısıtlarıyla çalışır; çıkışta ve "Tüm verileri sil"de kaldırılır.
 
+## Performans (6. aşama)
+
+- Profil önbelleği (Room v5, en fazla 50 profil): profil anında son kaydedilen bilgilerle açılır, ağ yanıtı
+  gelince güncellenir; çevrimdışıyken kayıtlı bilgiler ve bir uyarı gösterilir.
+- Coil: bellek önbelleği %20, disk önbelleği 150 MB; ızgaralar küçük resim (`thumbnail_url`) kullanır.
+- LazyGrid öğelerinde `key` ve `contentType`.
+- `profileinstaller` + `app/src/main/baseline-prof.txt` (elle yazılmış genel kurallar; cihazda Macrobenchmark
+  ile üretilmiş profil daha isabetli olur). Release: R8 küçültme ve kaynak budama açık (APK ≈ 3,4 MB, imzasız).
+
 ## Güvenlik
 
 Güvenlik denetimi, dışa açık girdiler ve senaryo testleri: [docs/SECURITY.md](docs/SECURITY.md).

@@ -65,6 +65,9 @@ class MagnetUseCasesTest {
         override suspend fun ownProfile() = error("unused")
         override suspend fun ownMedia(after: String?) = error("unused")
         override suspend fun ownStories() = stories
+        var cached: com.profins.core.domain.model.CachedProfile? = null
+        override suspend fun cachedProfile(username: String) = cached
+        override suspend fun clearCache() { cached = null }
         override suspend fun discover(username: String, after: String?): ApiResult<ProfileContent> {
             calls += username
             return pages.getValue(username)

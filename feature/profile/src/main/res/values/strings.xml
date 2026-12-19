@@ -44,4 +44,6 @@
     <string name="profile_close">Close</string>
     <string name="profile_media_video">Video</string>
     <string name="profile_media_carousel">Album</string>
+    <string name="profile_cached_notice">Showing saved info (%1$s). Couldn\'t refresh: %2$s</string>
+    <string name="profile_cached_refreshing">Showing saved info (%1$s), refreshing…</string>
 </resources>

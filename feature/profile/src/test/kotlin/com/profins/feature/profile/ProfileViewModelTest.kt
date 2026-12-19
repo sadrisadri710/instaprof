@@ -57,6 +57,9 @@ class ProfileViewModelTest {
         override suspend fun ownProfile() = error("unused")
         override suspend fun ownMedia(after: String?) = error("unused")
         override suspend fun ownStories() = storiesResult
+        var cached: com.profins.core.domain.model.CachedProfile? = null
+        override suspend fun cachedProfile(username: String) = cached
+        override suspend fun clearCache() { cached = null }
         override suspend fun discover(username: String, after: String?): ApiResult<ProfileContent> {
             calls += username to after
             return pages.getValue(after)
@@ -184,5 +187,24 @@ class ProfileViewModelTest {
         vm.saveProfilePicture()
         assertEquals("https://pic", enqueued.single().sourceUrl)
         assertTrue(vm.eventFlow.first() is ProfileEvent.ProfilePicture)
+    }
+
+    @Test
+    fun `cached profile shows first and survives an offline refresh`() = runTest {
+        instagram.cached = com.profins.core.domain.model.CachedProfile(
+            ProfileContent(profile(), MediaPage(listOf(media("old")), null)),
+            cachedAtEpochMillis = 42,
+        )
+        pages[null] = ApiResult.Failure(InstagramError.Network)
+        val vm = vm()
+        assertNull(vm.uiState.value.error)
+        assertEquals(42L, vm.uiState.value.cachedAtEpochMillis)
+        assertEquals(InstagramError.Network, vm.uiState.value.refreshError)
+        assertEquals(listOf("old"), vm.uiState.value.media.map { it.id })
+
+        pages[null] = ApiResult.Success(ProfileContent(profile(), MediaPage(listOf(media("new")), null)))
+        vm.load()
+        assertNull(vm.uiState.value.cachedAtEpochMillis)
+        assertEquals(listOf("new"), vm.uiState.value.media.map { it.id })
     }
 }

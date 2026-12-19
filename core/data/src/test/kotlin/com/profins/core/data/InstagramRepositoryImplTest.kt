@@ -26,18 +26,33 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.profins.core.database.ProfinsDatabase
 import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class InstagramRepositoryImplTest {
+    private val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), ProfinsDatabase::class.java)
+        .allowMainThreadQueries()
+        .build()
+
     private val config = AppConfig("123", "https://api.profins.test/", "v27.0")
     private val time = FakeTime()
     private val store = FakeSessionStore()
     private val graph = FakeGraph()
     private val auth = AuthRepositoryImpl(config, FakeBackend(), graph, store, FacebookLoginUrlBuilder(config), time)
-    private val repo = InstagramRepositoryImpl(graph, store, auth)
+    private val repo = InstagramRepositoryImpl(graph, store, auth, db.profileCacheDao(), time)
+
+    @After fun tearDown() = db.close()
 
     private suspend fun signIn() = store.save(
         StoredSession(AuthToken("tok", time.now + 30L * 86_400), ConnectedAccount("17841", "profins", "Profins", null, null)),
@@ -126,5 +141,27 @@ class InstagramRepositoryImplTest {
         assertEquals(InstagramError.SessionExpired, mapGraphError(401, "not json", false))
         assertEquals(InstagramError.NotFoundOrNotProfessional, mapGraphError(400, """{"error":{"code":100}}""", true))
         assertTrue(mapGraphError(400, """{"error":{"code":100,"message":"bad"}}""", false) is InstagramError.Unknown)
+    }
+
+    @Test
+    fun `first page is cached for offline use and cleared on demand`() = runTest {
+        signIn()
+        graph.discoveryResult = {
+            BusinessDiscoveryResponse(
+                IgProfileDto("9", "nasa", "NASA", media = IgMediaListDto(listOf(IgMediaDto("m1", mediaType = "IMAGE", mediaUrl = "https://v")))),
+            )
+        }
+        assertNull(repo.cachedProfile("nasa"))
+        repo.discover("nasa")
+        graph.discoveryResult = { throw IOException() }
+        assertEquals(ApiResult.Failure(InstagramError.Network), repo.discover("nasa"))
+
+        val cached = repo.cachedProfile("@NASA")!!
+        assertEquals("NASA", cached.content.profile.name)
+        assertEquals(listOf("m1"), cached.content.media.items.map { it.id })
+        assertEquals(time.now * 1000, cached.cachedAtEpochMillis)
+
+        repo.clearCache()
+        assertNull(repo.cachedProfile("nasa"))
     }
 }

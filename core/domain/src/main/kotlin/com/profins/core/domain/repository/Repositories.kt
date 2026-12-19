@@ -15,6 +15,7 @@ import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.model.ThemeMode
 import com.profins.core.domain.model.UserPreferences
 import com.profins.core.domain.model.ApiResult
+import com.profins.core.domain.model.CachedProfile
 import com.profins.core.domain.model.MediaPage
 import com.profins.core.domain.model.InstagramMedia
 import com.profins.core.domain.model.ProfileContent
@@ -111,6 +112,11 @@ interface InstagramRepository {
 
     /** Başka bir profesyonel hesabın herkese açık profili ve gönderileri. */
     suspend fun discover(username: String, after: String? = null): ApiResult<ProfileContent>
+
+    /** Son başarılı yüklemede kaydedilen ilk sayfa ve kaydedilme zamanı; yoksa null. */
+    suspend fun cachedProfile(username: String): CachedProfile?
+
+    suspend fun clearCache()
 }
 
 interface RecentProfilesRepository {

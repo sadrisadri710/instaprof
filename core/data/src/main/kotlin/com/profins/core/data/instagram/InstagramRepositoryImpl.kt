@@ -2,7 +2,13 @@ package com.profins.core.data.instagram
 
 import com.profins.core.data.auth.SessionStore
 import com.profins.core.data.auth.StoredSession
+import com.profins.core.data.TimeSource
+import com.profins.core.database.ProfileCacheDao
+import com.profins.core.database.ProfileCacheEntity
 import com.profins.core.domain.model.ApiResult
+import com.profins.core.domain.model.CachedProfile
+import com.profins.core.network.dto.IgProfileDto
+import kotlinx.serialization.json.Json
 import com.profins.core.domain.model.InstagramError
 import com.profins.core.domain.model.InstagramMedia
 import com.profins.core.domain.model.InstagramProfile
@@ -23,12 +29,16 @@ class InstagramRepositoryImpl @Inject constructor(
     private val graph: GraphApi,
     private val store: SessionStore,
     private val auth: AuthRepository,
+    private val cache: ProfileCacheDao,
+    private val time: TimeSource,
 ) : InstagramRepository {
+    private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun ownProfile(): ApiResult<ProfileContent> = call { session, bearer ->
         val id = session.account.instagramUserId
         val profile = graph.profile(id, bearer)
         val media = graph.media(id, bearer)
+        saveCache(session.account.username, profile.copy(media = media), isOwn = true)
         ProfileContent(profile.toDomain(isOwn = true, fallbackUsername = session.account.username), media.toPage())
     }
 
@@ -57,8 +67,24 @@ class InstagramRepositoryImpl @Inject constructor(
                 GraphApi.businessDiscoveryFields(clean, after),
             )
             val dto = response.businessDiscovery ?: throw DiscoveryMissing()
+            if (after == null) saveCache(clean, dto, isOwn = false)
             ProfileContent(dto.toDomain(isOwn = false, fallbackUsername = clean), dto.media.toPage())
         }
+    }
+
+    override suspend fun cachedProfile(username: String): CachedProfile? {
+        val key = username.trim().removePrefix("@").lowercase()
+        val entity = cache.get(key) ?: return null
+        val dto = runCatching { json.decodeFromString(IgProfileDto.serializer(), entity.payload) }.getOrNull() ?: return null
+        return CachedProfile(ProfileContent(dto.toDomain(entity.isOwn, key), dto.media.toPage()), entity.cachedAtEpochMillis)
+    }
+
+    override suspend fun clearCache() = cache.deleteAll()
+
+    private suspend fun saveCache(username: String, dto: IgProfileDto, isOwn: Boolean) {
+        val payload = json.encodeToString(IgProfileDto.serializer(), dto)
+        cache.upsert(ProfileCacheEntity(username.lowercase(), payload, isOwn, time.nowEpochSeconds() * 1000))
+        cache.trim(MAX_CACHED_PROFILES)
     }
 
     private fun ownProfileStub(session: StoredSession) = session.account.let {
@@ -96,6 +122,7 @@ class InstagramRepositoryImpl @Inject constructor(
     private class DiscoveryMissing : RuntimeException()
 
     companion object {
+        private const val MAX_CACHED_PROFILES = 50
         private val USERNAME = Regex("^[a-z0-9._]{1,30}$")
     }
 }

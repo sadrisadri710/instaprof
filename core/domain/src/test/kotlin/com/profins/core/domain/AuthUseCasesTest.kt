@@ -111,12 +111,22 @@ class AuthUseCasesTest {
             override suspend fun record(username: String, name: String?, profilePictureUrl: String?) = Unit
             override suspend fun clear() { recentCleared = true }
         }
-        ClearAllDataUseCase(auth, prefs, favorites, downloads, recent)(deleteDownloadedFiles = true)
+        var cacheCleared = false
+        val instagram = object : com.profins.core.domain.repository.InstagramRepository {
+            override suspend fun ownProfile() = error("unused")
+            override suspend fun ownMedia(after: String?) = error("unused")
+            override suspend fun ownStories() = error("unused")
+            override suspend fun discover(username: String, after: String?) = error("unused")
+            override suspend fun cachedProfile(username: String) = null
+            override suspend fun clearCache() { cacheCleared = true }
+        }
+        ClearAllDataUseCase(auth, prefs, favorites, downloads, recent, instagram)(deleteDownloadedFiles = true)
         assertTrue(recentCleared)
         assertTrue(auth.signedOut)
         assertTrue(favorites.cleared)
         assertTrue(downloads.cleared)
         assertTrue(downloads.deleteFiles)
+        assertTrue(cacheCleared)
         assertEquals(UserPreferences(), prefs.state.value)
     }
 }

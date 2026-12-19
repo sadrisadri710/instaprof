@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
+import android.text.format.DateUtils
 import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -188,6 +189,7 @@ fun ProfileScreen(
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
+                state.cachedAtEpochMillis?.let { cachedAt -> fullWidth("cachedNotice") { CachedNotice(cachedAt, state) } }
                 fullWidth { ProfileHeader(state.profile, isFavorite, actions, onAvatarClick = { avatarDialog = true }) }
                 fullWidth { Tabs(state, actions.onSelectTab) }
                 tabContent(state, actions, onPreview = { preview = it })
@@ -228,6 +230,25 @@ fun ProfileScreen(
                     Text(stringResource(R.string.profile_save_picture_note), style = MaterialTheme.typography.bodySmall)
                 }
             },
+        )
+    }
+}
+
+@Composable
+private fun CachedNotice(cachedAt: Long, state: ProfileUiState) {
+    val age = DateUtils.getRelativeTimeSpanString(cachedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+    val text = state.refreshError?.let { stringResource(R.string.profile_cached_notice, age, errorText(it, state.username)) }
+        ?: stringResource(R.string.profile_cached_refreshing, age)
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs).testTag("cachedNotice"),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(Spacing.md),
         )
     }
 }
@@ -367,7 +388,7 @@ private fun Tabs(state: ProfileUiState, onSelect: (ProfileTab) -> Unit) {
 }
 
 private fun LazyGridScope.fullWidth(key: String? = null, content: @Composable () -> Unit) {
-    item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
+    item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = "fullWidth") { content() }
 }
 
 private fun LazyGridScope.tabContent(state: ProfileUiState, actions: ProfileActions, onPreview: (InstagramMedia) -> Unit) {
@@ -416,7 +437,7 @@ private fun LazyGridScope.tabContent(state: ProfileUiState, actions: ProfileActi
                 }
             }
         }
-        items(items, key = { it.id }) { media ->
+        items(items, key = { it.id }, contentType = { "media" }) { media ->
             MediaTile(
                 media = media,
                 selected = media.id in state.selection,

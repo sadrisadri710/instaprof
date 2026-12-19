@@ -44,4 +44,6 @@
     <string name="profile_close">Kapat</string>
     <string name="profile_media_video">Video</string>
     <string name="profile_media_carousel">Albüm</string>
+    <string name="profile_cached_notice">Son kaydedilen bilgiler gösteriliyor (%1$s). Yenilenemedi: %2$s</string>
+    <string name="profile_cached_refreshing">Kayıtlı bilgiler gösteriliyor (%1$s), yenileniyor…</string>
 </resources>

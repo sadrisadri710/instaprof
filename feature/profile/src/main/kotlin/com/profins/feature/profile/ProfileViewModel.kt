@@ -50,6 +50,10 @@ data class ProfileUiState(
     val stories: StoriesState = StoriesState.Idle,
     val selection: Set<String> = emptySet(),
     val busy: Boolean = false,
+    /** Önbellekten gösteriliyorsa kaydedilme zamanı; canlı veri gelince null olur. */
+    val cachedAtEpochMillis: Long? = null,
+    /** Önbellek gösterilirken yenileme başarısız olduysa nedeni (ör. çevrimdışı). */
+    val refreshError: InstagramError? = null,
 ) {
     val selecting: Boolean get() = selection.isNotEmpty()
 
@@ -92,8 +96,22 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun load() {
-        state.update { it.copy(loading = true, error = null) }
+        state.update { it.copy(loading = it.profile == null, error = null, refreshError = null) }
         viewModelScope.launch {
+            if (state.value.profile == null) {
+                // Önce önbellek: profil anında açılır, ağ yanıtı gelince güncellenir.
+                instagram.cachedProfile(username)?.let { cached ->
+                    state.update {
+                        it.copy(
+                            loading = false,
+                            profile = cached.content.profile,
+                            media = cached.content.media.items,
+                            nextCursor = cached.content.media.nextCursor,
+                            cachedAtEpochMillis = cached.cachedAtEpochMillis,
+                        )
+                    }
+                }
+            }
             when (val result = instagram.discover(username)) {
                 is ApiResult.Success -> {
                     val content = result.value
@@ -103,13 +121,17 @@ class ProfileViewModel @Inject constructor(
                             profile = content.profile,
                             media = content.media.items,
                             nextCursor = content.media.nextCursor,
+                            cachedAtEpochMillis = null,
                         )
                     }
                     if (!content.profile.isOwnAccount) {
                         recent.record(content.profile.username, content.profile.name, content.profile.profilePictureUrl)
                     }
                 }
-                is ApiResult.Failure -> state.update { it.copy(loading = false, error = result.error) }
+                is ApiResult.Failure -> state.update {
+                    if (it.cachedAtEpochMillis != null) it.copy(loading = false, refreshError = result.error)
+                    else it.copy(loading = false, error = result.error)
+                }
             }
         }
     }
