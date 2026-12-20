@@ -101,51 +101,53 @@ fun OnboardingScreen(
     val isLastPage = pagerState.currentPage == pages.lastIndex
     val loading = progress is LoginProgress.InProgress
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding()
-            .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.lg),
-    ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            BrandMark(size = 40.dp)
-            TextButton(onClick = onSkip, modifier = Modifier.testTag("skip")) { Text(stringResource(R.string.onboarding_skip)) }
+    // Surface, metinlere tema rengini (onBackground) verir; yoksa koyu temada başlıklar siyah kalır.
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.lg),
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                BrandMark(size = 40.dp)
+                TextButton(onClick = onSkip, modifier = Modifier.testTag("skip")) { Text(stringResource(R.string.onboarding_skip)) }
+            }
+
+            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
+                PageContent(pages[index])
+            }
+
+            PagerDots(count = pages.size, current = pagerState.currentPage)
+            Spacer(Modifier.height(Spacing.xl))
+
+            if (isLastPage) {
+                ProfinsPrimaryButton(
+                    text = if (loading) stringResource(R.string.onboarding_connecting) else stringResource(R.string.onboarding_connect),
+                    onClick = onConnect,
+                    loading = loading,
+                    modifier = Modifier.fillMaxWidth().testTag("connect"),
+                )
+                Spacer(Modifier.height(Spacing.sm))
+                Text(
+                    stringResource(R.string.onboarding_requirement),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                ProfinsSecondaryButton(
+                    text = stringResource(R.string.onboarding_next),
+                    onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
+                    modifier = Modifier.fillMaxWidth().testTag("next"),
+                )
+            }
         }
 
-        HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
-            PageContent(pages[index])
+        if (progress is LoginProgress.Failed) {
+            AuthErrorDialog(progress.error, onDismissError)
         }
-
-        PagerDots(count = pages.size, current = pagerState.currentPage)
-        Spacer(Modifier.height(Spacing.xl))
-
-        if (isLastPage) {
-            ProfinsPrimaryButton(
-                text = if (loading) stringResource(R.string.onboarding_connecting) else stringResource(R.string.onboarding_connect),
-                onClick = onConnect,
-                loading = loading,
-                modifier = Modifier.fillMaxWidth().testTag("connect"),
-            )
-            Spacer(Modifier.height(Spacing.sm))
-            Text(
-                stringResource(R.string.onboarding_requirement),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        } else {
-            ProfinsSecondaryButton(
-                text = stringResource(R.string.onboarding_next),
-                onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
-                modifier = Modifier.fillMaxWidth().testTag("next"),
-            )
-        }
-    }
-
-    if (progress is LoginProgress.Failed) {
-        AuthErrorDialog(progress.error, onDismissError)
     }
 }
 
