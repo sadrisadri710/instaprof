@@ -10,6 +10,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.dp
+import com.profins.core.domain.model.LoginProvider
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -80,12 +86,23 @@ fun ProfinsApp(state: MainUiState.Ready, viewModel: MainViewModel, appVersion: S
             OnboardingEntry()
         } else {
             val pendingProfile by viewModel.pendingProfile.collectAsStateWithLifecycle()
+            var chooseProvider by rememberSaveable { mutableStateOf(false) }
             MainScaffold(
                 appVersion = appVersion,
-                onConnect = viewModel::connect,
+                onConnect = { chooseProvider = true },
+                onConnectFacebook = { viewModel.connect(LoginProvider.FACEBOOK) },
                 pendingProfile = pendingProfile,
                 onPendingProfileConsumed = viewModel::consumePendingProfile,
             )
+            if (chooseProvider) {
+                ConnectChooserDialog(
+                    onChoose = {
+                        chooseProvider = false
+                        viewModel.connect(it)
+                    },
+                    onDismiss = { chooseProvider = false },
+                )
+            }
             val failed = progress as? LoginProgress.Failed
             if (failed != null) AuthErrorDialog(failed.error, viewModel::dismissLoginError)
         }
@@ -102,6 +119,7 @@ fun ProfinsApp(state: MainUiState.Ready, viewModel: MainViewModel, appVersion: S
 private fun MainScaffold(
     appVersion: String,
     onConnect: () -> Unit,
+    onConnectFacebook: () -> Unit,
     pendingProfile: String? = null,
     onPendingProfileConsumed: () -> Unit = {},
 ) {
@@ -148,7 +166,8 @@ private fun MainScaffold(
             )
             searchScreen(padding, onOpenProfile = { navController.navigate(ProfileRoute(it)) })
             favoritesScreen(padding, onOpenProfile = { navController.navigate(ProfileRoute(it)) })
-            profileScreen(padding, onBack = { navController.popBackStack() }, onConnect = onConnect)
+            // Başka hesapları görmek yalnızca Facebook girişiyle mümkün: profil ekranı doğrudan onu başlatır.
+            profileScreen(padding, onBack = { navController.popBackStack() }, onConnect = onConnectFacebook)
             downloadsScreens(
                 contentPadding = padding,
                 onOpenMedia = { navController.navigate(MediaViewerRoute(it)) },
@@ -163,6 +182,31 @@ private fun MainScaffold(
             )
         }
     }
+}
+
+/** "Bağlan": iki resmi giriş yolu ve farkları. */
+@Composable
+private fun ConnectChooserDialog(onChoose: (LoginProvider) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.connect_choose_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.connect_choose_facebook_body))
+                Text(stringResource(R.string.connect_choose_instagram_body))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onChoose(LoginProvider.FACEBOOK) }, modifier = Modifier.testTag("choose_facebook")) {
+                Text(stringResource(R.string.connect_choose_facebook))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onChoose(LoginProvider.INSTAGRAM) }, modifier = Modifier.testTag("choose_instagram")) {
+                Text(stringResource(R.string.connect_choose_instagram))
+            }
+        },
+    )
 }
 
 /** Android 13+: indirme bildirimleri için izin bir kez istenir; reddedilirse uygulama çalışmaya devam eder. */

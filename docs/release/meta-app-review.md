@@ -16,6 +16,20 @@
 7. Geliştirme modunda **Uygulama Rolleri > Test kullanıcıları/Testçiler** bölümüne kendi hesabını ekle; App Review
    onaylanana kadar yalnızca bu hesaplar giriş yapabilir.
 
+## 1b. Instagram ile giriş (isteğe bağlı, Facebook Sayfası gerekmez)
+
+1. Panelde **Instagram > API setup with Instagram login** bölümünü aç. Burada ayrı bir **Instagram App ID** ve
+   **Instagram App Secret** görünür.
+2. **Set up Instagram business login** → **Business login settings**:
+   - OAuth redirect URI: `https://<backend>/auth/instagram/callback`
+   - Deauthorize callback URL: `https://<backend>/meta/deauthorize`
+   - Data deletion request URL: `https://<backend>/meta/data-deletion`
+3. Instagram App ID'yi uygulamaya (`PROFINS_INSTAGRAM_APP_ID`), Instagram App Secret'ı yalnızca backend'e
+   (`PROFINS_INSTAGRAM_APP_SECRET`) ver.
+4. Geliştirme modunda giriş yapacak Instagram hesabını **App roles > Roles > Instagram testers** ile ekle ve
+   Instagram'da Ayarlar > Web sitesi izinleri > Tester davetleri bölümünden kabul et.
+5. İstenen izin: yalnızca `instagram_business_basic`. Bu girişle Business Discovery (başka hesapları arama) yoktur.
+
 ## 2. İstenecek izinler ve gerekçeleri (Advanced Access)
 
 | İzin | Profins'te nerede kullanılıyor | İnceleme için açıklama |

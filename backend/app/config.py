@@ -24,6 +24,20 @@ class Settings(BaseSettings):
     # Yalnızca güvenilen bir ters vekil (ör. Cloud Run) arkasındaysa X-Forwarded-For okunur.
     trust_forwarded_for: bool = Field(default=False)
 
+    # Instagram girişi (isteğe bağlı): Meta panelinde Instagram > API setup with Instagram login.
+    instagram_app_id: str = Field(default="", description="Instagram App ID (herkese açık)")
+    instagram_app_secret: SecretStr = Field(default=SecretStr(""), description="Instagram App Secret (gizli)")
+    instagram_api_base_url: str = Field(default="https://api.instagram.com")
+    instagram_graph_base_url: str = Field(default="https://graph.instagram.com")
+
+    @property
+    def instagram_redirect_uri(self) -> str:
+        return f"{self.public_base_url.rstrip('/')}/auth/instagram/callback"
+
+    @property
+    def is_instagram_configured(self) -> bool:
+        return bool(self.instagram_app_id and self.instagram_app_secret.get_secret_value())
+
     @property
     def oauth_redirect_uri(self) -> str:
         return f"{self.public_base_url.rstrip('/')}/auth/callback"

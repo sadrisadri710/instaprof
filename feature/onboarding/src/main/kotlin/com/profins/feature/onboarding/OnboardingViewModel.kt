@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.profins.core.domain.model.AuthResult
 import com.profins.core.domain.model.LoginProgress
+import com.profins.core.domain.model.LoginProvider
 import com.profins.core.domain.repository.AuthRepository
 import com.profins.core.domain.repository.UserPreferencesRepository
 import com.profins.core.domain.usecase.StartLoginUseCase
@@ -32,9 +33,9 @@ class OnboardingViewModel @Inject constructor(
     private val events = Channel<OnboardingEvent>(Channel.BUFFERED)
     val eventFlow: Flow<OnboardingEvent> = events.receiveAsFlow()
 
-    fun onConnectClick() {
+    fun onConnectClick(provider: LoginProvider = LoginProvider.FACEBOOK) {
         viewModelScope.launch {
-            val result = startLogin()
+            val result = startLogin(provider)
             if (result is AuthResult.Success) events.send(OnboardingEvent.OpenLogin(result.value.url))
             // Hata durumunda depo LoginProgress.Failed yayar; ekran açıklamayı gösterir.
         }

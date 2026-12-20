@@ -39,7 +39,7 @@ class AuthUseCasesTest {
         var signedOut = false
         override val session: Flow<SessionState> = MutableStateFlow(SessionState.SignedOut)
         override val loginProgress: StateFlow<LoginProgress> = MutableStateFlow(LoginProgress.Idle)
-        override suspend fun createLoginRequest(): AuthResult<LoginRequest> = AuthResult.Success(LoginRequest("u", "s"))
+        override suspend fun createLoginRequest(provider: com.profins.core.domain.model.LoginProvider): AuthResult<LoginRequest> = AuthResult.Success(LoginRequest("u", "s"))
         override suspend fun completeLogin(redirect: AuthRedirect) = result
         override suspend fun refreshTokenIfNeeded() = Unit
         override fun clearLoginError() = Unit

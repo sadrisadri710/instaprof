@@ -40,7 +40,7 @@ class HomeViewModelTest {
     private val auth = object : AuthRepository {
         override val session = this@HomeViewModelTest.session
         override val loginProgress = MutableStateFlow<LoginProgress>(LoginProgress.Idle)
-        override suspend fun createLoginRequest(): AuthResult<LoginRequest> = error("unused")
+        override suspend fun createLoginRequest(provider: com.profins.core.domain.model.LoginProvider): AuthResult<LoginRequest> = error("unused")
         override suspend fun completeLogin(redirect: AuthRedirect): AuthResult<ConnectedAccount> = error("unused")
         override suspend fun refreshTokenIfNeeded() = Unit
         override fun clearLoginError() = Unit

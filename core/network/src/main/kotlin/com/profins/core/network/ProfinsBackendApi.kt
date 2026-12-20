@@ -13,4 +13,11 @@ interface ProfinsBackendApi {
 
     @POST("auth/refresh")
     suspend fun refreshToken(@Body body: RefreshTokenBody): TokenDto
+
+    /** Instagram girişi: kod -> uzun ömürlü (60 gün) Instagram token'ı. */
+    @POST("auth/instagram/exchange")
+    suspend fun exchangeInstagramCode(@Body body: ExchangeCodeBody): TokenDto
+
+    @POST("auth/instagram/refresh")
+    suspend fun refreshInstagramToken(@Body body: RefreshTokenBody): TokenDto
 }

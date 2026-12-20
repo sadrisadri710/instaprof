@@ -46,4 +46,5 @@
     <string name="profile_media_carousel">Album</string>
     <string name="profile_cached_notice">Showing saved info (%1$s). Couldn\'t refresh: %2$s</string>
     <string name="profile_cached_refreshing">Showing saved info (%1$s), refreshing…</string>
+    <string name="profile_error_requires_facebook">You connected with Instagram. Meta only allows viewing other accounts with Facebook login: connect with Facebook to see this profile.</string>
 </resources>

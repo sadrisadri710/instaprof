@@ -2,6 +2,8 @@ package com.profins.core.data
 
 import com.profins.core.data.auth.AuthRepositoryImpl
 import com.profins.core.data.auth.FacebookLoginUrlBuilder
+import com.profins.core.domain.model.LoginProvider
+import com.profins.core.data.auth.InstagramLoginUrlBuilder
 import com.profins.core.data.auth.StoredSession
 import com.profins.core.data.instagram.InstagramRepositoryImpl
 import com.profins.core.data.instagram.mapGraphError
@@ -49,8 +51,36 @@ class InstagramRepositoryImplTest {
     private val time = FakeTime()
     private val store = FakeSessionStore()
     private val graph = FakeGraph()
-    private val auth = AuthRepositoryImpl(config, FakeBackend(), graph, store, FacebookLoginUrlBuilder(config), time)
-    private val repo = InstagramRepositoryImpl(graph, store, auth, db.profileCacheDao(), time)
+    private val igGraph = FakeGraph()
+    private val auth = AuthRepositoryImpl(
+        config, FakeBackend(), graph, store, FacebookLoginUrlBuilder(config), time, igGraph, InstagramLoginUrlBuilder(config),
+    )
+    private val repo = InstagramRepositoryImpl(graph, store, auth, db.profileCacheDao(), time, igGraph)
+
+    private suspend fun signInWithInstagram() = store.save(
+        StoredSession(
+            AuthToken("igtok", time.now + 30L * 86_400),
+            ConnectedAccount("1784ig", "atolye", null, null, null, LoginProvider.INSTAGRAM),
+        ),
+    )
+
+    @Test
+    fun `instagram session reads own profile from instagram graph`() = runTest {
+        signInWithInstagram()
+        val result = repo.ownProfile()
+        assertTrue(result is ApiResult.Success)
+        assertEquals(listOf("me"), igGraph.profileIds)
+        assertTrue(graph.profileIds.isEmpty())
+        assertEquals("Bearer igtok", igGraph.lastAuthorization)
+    }
+
+    @Test
+    fun `instagram session cannot discover other accounts`() = runTest {
+        signInWithInstagram()
+        assertEquals(ApiResult.Failure(InstagramError.RequiresFacebookLogin), repo.discover("nasa"))
+        assertTrue(graph.discoveryFields.isEmpty())
+        assertTrue(igGraph.discoveryFields.isEmpty())
+    }
 
     @After fun tearDown() = db.close()
 

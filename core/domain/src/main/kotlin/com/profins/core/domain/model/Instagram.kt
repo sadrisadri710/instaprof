@@ -58,6 +58,9 @@ sealed interface InstagramError {
     /** Hesap yok, kişisel hesap ya da yaş kısıtlı: Business Discovery yalnızca profesyonel hesapları döndürür. */
     data object NotFoundOrNotProfessional : InstagramError
 
+    /** Instagram ile giriş yapıldı; başka hesapları görmek için Facebook ile bağlanmak gerekir. */
+    data object RequiresFacebookLogin : InstagramError
+
     /** Meta'nın saatlik istek sınırı doldu. */
     data object RateLimited : InstagramError
 

@@ -46,4 +46,5 @@
     <string name="profile_media_carousel">Albüm</string>
     <string name="profile_cached_notice">Son kaydedilen bilgiler gösteriliyor (%1$s). Yenilenemedi: %2$s</string>
     <string name="profile_cached_refreshing">Kayıtlı bilgiler gösteriliyor (%1$s), yenileniyor…</string>
+    <string name="profile_error_requires_facebook">Instagram ile bağlandın. Meta başka hesapları görmeye yalnızca Facebook girişiyle izin veriyor: bu profili görmek için Facebook ile bağlan.</string>
 </resources>

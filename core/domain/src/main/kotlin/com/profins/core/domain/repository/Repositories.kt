@@ -9,6 +9,7 @@ import com.profins.core.domain.model.EnqueueResult
 import com.profins.core.domain.model.ImportResult
 import com.profins.core.domain.model.FavoriteAccount
 import com.profins.core.domain.model.LoginProgress
+import com.profins.core.domain.model.LoginProvider
 import com.profins.core.domain.model.LoginRequest
 import com.profins.core.domain.model.MagnetInterval
 import com.profins.core.domain.model.SessionState
@@ -28,7 +29,7 @@ interface AuthRepository {
     val loginProgress: StateFlow<LoginProgress>
 
     /** Yeni bir giriş başlatır. Meta yapılandırılmamışsa [AuthResult.Failure] döner. */
-    suspend fun createLoginRequest(): AuthResult<LoginRequest>
+    suspend fun createLoginRequest(provider: LoginProvider = LoginProvider.FACEBOOK): AuthResult<LoginRequest>
 
     suspend fun completeLogin(redirect: AuthRedirect): AuthResult<ConnectedAccount>
 

@@ -7,9 +7,10 @@
     <string name="onboarding_page3_title">Your password stays with Meta</string>
     <string name="onboarding_page3_body">You sign in on Meta\'s own page. Profins never sees your password, collects no analytics and keeps your access key encrypted on this device.</string>
     <string name="onboarding_connect">Connect with Facebook</string>
+    <string name="onboarding_connect_instagram">Connect with Instagram</string>
     <string name="onboarding_skip">Skip for now</string>
     <string name="onboarding_next">Next</string>
-    <string name="onboarding_requirement">Requires an Instagram Business or Creator account linked to a Facebook Page.</string>
+    <string name="onboarding_requirement">Facebook: an Instagram business or creator account linked to a Facebook Page; includes search and following other accounts. Instagram: no Page needed; archives your own account only.</string>
     <string name="onboarding_connecting">Connecting your account…</string>
     <string name="onboarding_error_title">Couldn\'t connect</string>
     <string name="onboarding_error_dismiss">OK</string>

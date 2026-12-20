@@ -17,6 +17,8 @@ import com.profins.core.domain.model.ProfileContent
 import com.profins.core.domain.repository.AuthRepository
 import com.profins.core.domain.repository.InstagramRepository
 import com.profins.core.network.GraphApi
+import com.profins.core.network.di.InstagramGraph
+import com.profins.core.domain.model.LoginProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import retrofit2.HttpException
@@ -31,23 +33,32 @@ class InstagramRepositoryImpl @Inject constructor(
     private val auth: AuthRepository,
     private val cache: ProfileCacheDao,
     private val time: TimeSource,
+    @InstagramGraph private val instagramGraph: GraphApi,
 ) : InstagramRepository {
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** Facebook girişi graph.facebook.com/{ig-id}, Instagram girişi graph.instagram.com/me kullanır. */
+    private fun StoredSession.api(): GraphApi =
+        if (account.provider == LoginProvider.INSTAGRAM) instagramGraph else graph
+
+    private fun StoredSession.ownId(): String =
+        if (account.provider == LoginProvider.INSTAGRAM) "me" else account.instagramUserId
+
     override suspend fun ownProfile(): ApiResult<ProfileContent> = call { session, bearer ->
-        val id = session.account.instagramUserId
-        val profile = graph.profile(id, bearer)
-        val media = graph.media(id, bearer)
+        val id = session.ownId()
+        val api = session.api()
+        val profile = api.profile(id, bearer)
+        val media = api.media(id, bearer)
         saveCache(session.account.username, profile.copy(media = media), isOwn = true)
         ProfileContent(profile.toDomain(isOwn = true, fallbackUsername = session.account.username), media.toPage())
     }
 
     override suspend fun ownMedia(after: String?): ApiResult<MediaPage> = call { session, bearer ->
-        graph.media(session.account.instagramUserId, bearer, after = after).toPage()
+        session.api().media(session.ownId(), bearer, after = after).toPage()
     }
 
     override suspend fun ownStories(): ApiResult<List<InstagramMedia>> = call { session, bearer ->
-        graph.stories(session.account.instagramUserId, bearer).data.map { it.toDomain() }
+        session.api().stories(session.ownId(), bearer).data.map { it.toDomain() }
     }
 
     override suspend fun discover(username: String, after: String?): ApiResult<ProfileContent> {
@@ -57,8 +68,11 @@ class InstagramRepositoryImpl @Inject constructor(
         // Business Discovery kendi hesabını da döndürür, ama hikâyeler yalnızca kendi uçlarından gelir.
         if (clean == own) {
             return if (after == null) ownProfile() else call { session, bearer ->
-                ProfileContent(ownProfileStub(session), graph.media(session.account.instagramUserId, bearer, after = after).toPage())
+                ProfileContent(ownProfileStub(session), session.api().media(session.ownId(), bearer, after = after).toPage())
             }
+        }
+        if (store.session.first()?.account?.canDiscover == false) {
+            return ApiResult.Failure(InstagramError.RequiresFacebookLogin)
         }
         return call(isDiscovery = true) { session, bearer ->
             val response = graph.businessDiscovery(

@@ -15,4 +15,5 @@
     <string name="home_downloads_empty_title">Henüz kayıt yok</string>
     <string name="home_downloads_empty_body">Kaydettiğin medya burada ve telefonunun galerisinde görünür.</string>
     <string name="home_recent_profiles">Son bakılan hesaplar</string>
+    <string name="home_connected_instagram">Instagram ile bağlı (kendi arşivin)</string>
 </resources>

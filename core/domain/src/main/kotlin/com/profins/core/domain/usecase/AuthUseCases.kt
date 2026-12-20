@@ -3,6 +3,7 @@ package com.profins.core.domain.usecase
 import com.profins.core.domain.model.AuthRedirect
 import com.profins.core.domain.model.AuthResult
 import com.profins.core.domain.model.ConnectedAccount
+import com.profins.core.domain.model.LoginProvider
 import com.profins.core.domain.model.LoginRequest
 import com.profins.core.domain.repository.AuthRepository
 import com.profins.core.domain.repository.DownloadRepository
@@ -13,7 +14,8 @@ import com.profins.core.domain.repository.UserPreferencesRepository
 import javax.inject.Inject
 
 class StartLoginUseCase @Inject constructor(private val auth: AuthRepository) {
-    suspend operator fun invoke(): AuthResult<LoginRequest> = auth.createLoginRequest()
+    suspend operator fun invoke(provider: LoginProvider = LoginProvider.FACEBOOK): AuthResult<LoginRequest> =
+        auth.createLoginRequest(provider)
 }
 
 class CompleteLoginUseCase @Inject constructor(

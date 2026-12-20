@@ -1,5 +1,6 @@
 package com.profins.feature.home
 
+import com.profins.core.domain.model.LoginProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -160,9 +161,11 @@ private fun ConnectedAccountCard(account: ConnectedAccount, onClick: () -> Unit)
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                account.facebookPageName?.let {
+                val detail = account.facebookPageName?.let { stringResource(R.string.home_connected_page, it) }
+                    ?: if (account.provider == LoginProvider.INSTAGRAM) stringResource(R.string.home_connected_instagram) else null
+                detail?.let {
                     Text(
-                        stringResource(R.string.home_connected_page, it),
+                        it,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

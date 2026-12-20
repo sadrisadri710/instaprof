@@ -43,7 +43,7 @@ private class FakeAuth : AuthRepository {
     var request: AuthResult<LoginRequest> = AuthResult.Success(LoginRequest("https://www.facebook.com/dialog", "s"))
     override val session: Flow<SessionState> = MutableStateFlow(SessionState.SignedOut)
     override val loginProgress = MutableStateFlow<LoginProgress>(LoginProgress.Idle)
-    override suspend fun createLoginRequest(): AuthResult<LoginRequest> {
+    override suspend fun createLoginRequest(provider: com.profins.core.domain.model.LoginProvider): AuthResult<LoginRequest> {
         (request as? AuthResult.Failure)?.let { loginProgress.value = LoginProgress.Failed(it.error) }
         return request
     }
@@ -101,18 +101,22 @@ class OnboardingTest {
     @Test
     fun `pager reaches connect button and error dialog explains no pro account`() {
         val progress = MutableStateFlow<LoginProgress>(LoginProgress.Idle)
-        var connectClicks = 0
+        val providers = mutableListOf<com.profins.core.domain.model.LoginProvider>()
         compose.setContent {
             ProfinsTheme(dynamicColor = false) {
                 val p = progress.collectAsState().value
-                OnboardingScreen(p, onConnect = { connectClicks++ }, onSkip = {}, onDismissError = { progress.value = LoginProgress.Idle })
+                OnboardingScreen(p, onConnect = { providers += it }, onSkip = {}, onDismissError = { progress.value = LoginProgress.Idle })
             }
         }
         compose.onNodeWithText("Your Instagram archive").assertIsDisplayed()
         compose.onNodeWithTag("next").performClick()
         compose.onNodeWithTag("next").performClick()
         compose.onNodeWithTag("connect").performClick()
-        assertEquals(1, connectClicks)
+        compose.onNodeWithTag("connect_instagram").performClick()
+        assertEquals(
+            listOf(com.profins.core.domain.model.LoginProvider.FACEBOOK, com.profins.core.domain.model.LoginProvider.INSTAGRAM),
+            providers,
+        )
 
         progress.value = LoginProgress.Failed(AuthError.NoProfessionalAccount)
         compose.onNodeWithText("No professional Instagram account found").assertIsDisplayed()

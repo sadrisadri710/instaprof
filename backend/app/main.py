@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from . import legal
 from .config import Settings, get_settings
+from .instagram import InstagramClient
 from .meta import MetaClient, MetaError
 from .signed_request import InvalidSignedRequest, parse_signed_request
 
@@ -107,6 +108,14 @@ def get_meta_client(
     return MetaClient(settings, request.app.state.http)
 
 
+def get_instagram_client(
+    request: Request, settings: Annotated[Settings, Depends(get_settings)]
+) -> InstagramClient:
+    if not settings.is_instagram_configured:
+        raise HTTPException(status_code=503, detail="Sunucu Instagram girişi için yapılandırılmamış")
+    return InstagramClient(settings, request.app.state.http)
+
+
 class ExchangeRequest(BaseModel):
     code: str = Field(min_length=1, max_length=2048)
 
@@ -131,7 +140,11 @@ async def meta_error_handler(_: Request, exc: MetaError) -> JSONResponse:
 
 @app.get("/health")
 async def health(settings: Annotated[Settings, Depends(get_settings)]) -> dict:
-    return {"status": "ok", "configured": settings.is_configured}
+    return {
+        "status": "ok",
+        "configured": settings.is_configured,
+        "instagram_configured": settings.is_instagram_configured,
+    }
 
 
 @app.get("/auth/callback")
@@ -143,6 +156,24 @@ async def auth_callback(
     error_reason: Annotated[str | None, Query(max_length=256)] = None,
 ) -> RedirectResponse:
     """Meta girişten sonra buraya döner; kodu hiç kullanmadan uygulamanın derin bağlantısına aktarır."""
+    return _redirect_to_app(settings, code, state, error, error_reason)
+
+
+@app.get("/auth/instagram/callback")
+async def instagram_callback(
+    settings: Annotated[Settings, Depends(get_settings)],
+    code: Annotated[str | None, Query(max_length=2048)] = None,
+    state: Annotated[str | None, Query(max_length=256)] = None,
+    error: Annotated[str | None, Query(max_length=256)] = None,
+    error_reason: Annotated[str | None, Query(max_length=256)] = None,
+) -> RedirectResponse:
+    """Instagram girişi aynı derin bağlantıya döner; uygulama hangi girişi başlattığını kendisi bilir."""
+    return _redirect_to_app(settings, code.removesuffix("#_") if code else None, state, error, error_reason)
+
+
+def _redirect_to_app(
+    settings: Settings, code: str | None, state: str | None, error: str | None, error_reason: str | None
+) -> RedirectResponse:
     params: dict[str, str] = {}
     if state:
         params["state"] = state
@@ -169,11 +200,32 @@ async def refresh(
     return TokenResponse(**token.__dict__)
 
 
+@app.post("/auth/instagram/exchange", response_model=TokenResponse, dependencies=[Depends(rate_limit)])
+async def instagram_exchange(
+    body: ExchangeRequest, instagram: Annotated[InstagramClient, Depends(get_instagram_client)]
+) -> TokenResponse:
+    token = await instagram.exchange_code(body.code)
+    return TokenResponse(**token.__dict__)
+
+
+@app.post("/auth/instagram/refresh", response_model=TokenResponse, dependencies=[Depends(rate_limit)])
+async def instagram_refresh(
+    body: RefreshRequest, instagram: Annotated[InstagramClient, Depends(get_instagram_client)]
+) -> TokenResponse:
+    token = await instagram.refresh(body.access_token)
+    return TokenResponse(**token.__dict__)
+
+
 def _verify(signed_request: str, settings: Settings) -> dict:
-    try:
-        return parse_signed_request(signed_request, settings.meta_app_secret.get_secret_value())
-    except InvalidSignedRequest as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    """Facebook girişi Meta App Secret, Instagram girişi Instagram App Secret ile imzalar."""
+    secrets = [settings.meta_app_secret.get_secret_value(), settings.instagram_app_secret.get_secret_value()]
+    last_error: InvalidSignedRequest | None = None
+    for secret in filter(None, secrets):
+        try:
+            return parse_signed_request(signed_request, secret)
+        except InvalidSignedRequest as exc:
+            last_error = exc
+    raise HTTPException(status_code=400, detail=str(last_error or "İmza doğrulanamadı"))
 
 
 @app.post("/meta/data-deletion")

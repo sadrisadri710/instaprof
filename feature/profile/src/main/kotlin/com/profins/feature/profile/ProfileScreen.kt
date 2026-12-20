@@ -563,7 +563,8 @@ private fun ErrorContent(error: InstagramError, username: String, actions: Profi
         ProfinsCard(Modifier.fillMaxWidth()) {
             EmptyState(icon, "@$username", errorText(error, username))
             Spacer(Modifier.height(Spacing.md))
-            val needsConnect = error == InstagramError.NotSignedIn || error == InstagramError.SessionExpired
+            val needsConnect = error == InstagramError.NotSignedIn || error == InstagramError.SessionExpired ||
+                error == InstagramError.RequiresFacebookLogin
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (needsConnect) {
                     FilledTonalButton(onClick = actions.onConnect) { Text(stringResource(R.string.profile_connect)) }
@@ -579,6 +580,7 @@ private fun ErrorContent(error: InstagramError, username: String, actions: Profi
 private fun errorText(error: InstagramError, username: String): String = when (error) {
     InstagramError.NotSignedIn -> stringResource(R.string.profile_error_not_signed_in)
     InstagramError.NotFoundOrNotProfessional -> stringResource(R.string.profile_error_not_found, username)
+    InstagramError.RequiresFacebookLogin -> stringResource(R.string.profile_error_requires_facebook)
     InstagramError.RateLimited -> stringResource(R.string.profile_error_rate_limited)
     InstagramError.SessionExpired -> stringResource(R.string.profile_error_session)
     InstagramError.PermissionMissing -> stringResource(R.string.profile_error_permission)

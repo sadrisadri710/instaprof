@@ -56,6 +56,7 @@ import com.profins.core.designsystem.component.ProfinsSecondaryButton
 import com.profins.core.designsystem.theme.Spacing
 import com.profins.core.domain.model.AuthError
 import com.profins.core.domain.model.LoginProgress
+import com.profins.core.domain.model.LoginProvider
 import kotlinx.coroutines.launch
 
 private data class OnboardingPage(val icon: ImageVector, @StringRes val title: Int, @StringRes val body: Int)
@@ -92,7 +93,7 @@ fun OnboardingEntry(viewModel: OnboardingViewModel = hiltViewModel()) {
 @Composable
 fun OnboardingScreen(
     progress: LoginProgress,
-    onConnect: () -> Unit,
+    onConnect: (LoginProvider) -> Unit,
     onSkip: () -> Unit,
     onDismissError: () -> Unit,
 ) {
@@ -124,9 +125,15 @@ fun OnboardingScreen(
             if (isLastPage) {
                 ProfinsPrimaryButton(
                     text = if (loading) stringResource(R.string.onboarding_connecting) else stringResource(R.string.onboarding_connect),
-                    onClick = onConnect,
+                    onClick = { onConnect(LoginProvider.FACEBOOK) },
                     loading = loading,
                     modifier = Modifier.fillMaxWidth().testTag("connect"),
+                )
+                Spacer(Modifier.height(Spacing.sm))
+                ProfinsSecondaryButton(
+                    text = stringResource(R.string.onboarding_connect_instagram),
+                    onClick = { if (!loading) onConnect(LoginProvider.INSTAGRAM) },
+                    modifier = Modifier.fillMaxWidth().testTag("connect_instagram"),
                 )
                 Spacer(Modifier.height(Spacing.sm))
                 Text(
