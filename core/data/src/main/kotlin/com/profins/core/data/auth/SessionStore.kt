@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.profins.core.data.security.SecretCipher
 import com.profins.core.domain.model.AuthToken
 import com.profins.core.domain.model.ConnectedAccount
+import com.profins.core.domain.model.LoginProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -17,7 +18,11 @@ import kotlinx.serialization.json.Json
 
 data class StoredSession(val token: AuthToken, val account: ConnectedAccount)
 
-data class PendingLogin(val state: String, val createdAtEpochSeconds: Long)
+data class PendingLogin(
+    val state: String,
+    val createdAtEpochSeconds: Long,
+    val provider: LoginProvider = LoginProvider.FACEBOOK,
+)
 
 interface SessionStore {
     val session: Flow<StoredSession?>
@@ -59,6 +64,7 @@ class EncryptedSessionStore(
         dataStore.edit {
             it[PENDING_STATE] = pending.state
             it[PENDING_CREATED] = pending.createdAtEpochSeconds
+            it[PENDING_PROVIDER] = pending.provider.name
         }
     }
 
@@ -66,11 +72,13 @@ class EncryptedSessionStore(
         val prefs = dataStore.data.first()
         val state = prefs[PENDING_STATE] ?: return null
         val created = prefs[PENDING_CREATED] ?: 0L
+        val provider = prefs[PENDING_PROVIDER].toProvider()
         dataStore.edit {
             it.remove(PENDING_STATE)
             it.remove(PENDING_CREATED)
+            it.remove(PENDING_PROVIDER)
         }
-        return PendingLogin(state, created)
+        return PendingLogin(state, created, provider)
     }
 
     private fun decryptOrNull(encoded: String): StoredSession? = runCatching {
@@ -87,10 +95,12 @@ class EncryptedSessionStore(
         val name: String? = null,
         val profilePictureUrl: String? = null,
         val pageName: String? = null,
+        // Eski oturumlarda alan yok: Facebook girişi sayılır.
+        val provider: String? = null,
     ) {
         fun toSession() = StoredSession(
             AuthToken(accessToken, expiresAt),
-            ConnectedAccount(igUserId, username, name, profilePictureUrl, pageName),
+            ConnectedAccount(igUserId, username, name, profilePictureUrl, pageName, provider.toProvider()),
         )
 
         companion object {
@@ -102,6 +112,7 @@ class EncryptedSessionStore(
                 name = s.account.name,
                 profilePictureUrl = s.account.profilePictureUrl,
                 pageName = s.account.facebookPageName,
+                provider = s.account.provider.name,
             )
         }
     }
@@ -110,6 +121,10 @@ class EncryptedSessionStore(
         val PAYLOAD = stringPreferencesKey("session_payload")
         val PENDING_STATE = stringPreferencesKey("pending_oauth_state")
         val PENDING_CREATED = longPreferencesKey("pending_oauth_created")
+        val PENDING_PROVIDER = stringPreferencesKey("pending_oauth_provider")
         val ASSOCIATED_DATA = "profins.session.v1".encodeToByteArray()
     }
 }
+
+private fun String?.toProvider(): LoginProvider =
+    LoginProvider.entries.firstOrNull { it.name == this } ?: LoginProvider.FACEBOOK

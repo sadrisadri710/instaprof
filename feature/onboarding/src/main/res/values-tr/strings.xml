@@ -7,9 +7,10 @@
     <string name="onboarding_page3_title">Şifren Meta\'da kalır</string>
     <string name="onboarding_page3_body">Girişi Meta\'nın kendi sayfasında yaparsın. Profins şifreni hiç görmez, analitik toplamaz ve erişim anahtarını bu cihazda şifreli saklar.</string>
     <string name="onboarding_connect">Facebook ile bağlan</string>
+    <string name="onboarding_connect_instagram">Instagram ile bağlan</string>
     <string name="onboarding_skip">Şimdilik atla</string>
     <string name="onboarding_next">İleri</string>
-    <string name="onboarding_requirement">Bir Facebook Sayfasına bağlı Instagram İşletme veya İçerik Üreticisi hesabı gerekir.</string>
+    <string name="onboarding_requirement">Facebook: Bir Facebook Sayfasına bağlı İşletme veya İçerik Üreticisi hesabı; başka hesapları arama ve takip dahil. Instagram: Sayfa gerekmez; yalnızca kendi hesabının arşivi.</string>
     <string name="onboarding_connecting">Hesabın bağlanıyor…</string>
     <string name="onboarding_error_title">Bağlanılamadı</string>
     <string name="onboarding_error_dismiss">Tamam</string>

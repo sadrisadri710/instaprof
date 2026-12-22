@@ -27,6 +27,7 @@ android {
     defaultConfig {
         minSdk = 26
         buildConfigField("String", "META_APP_ID", "\"${config("profins.metaAppId", "PROFINS_META_APP_ID")}\"")
+        buildConfigField("String", "INSTAGRAM_APP_ID", "\"${config("profins.instagramAppId", "PROFINS_INSTAGRAM_APP_ID")}\"")
         buildConfigField("String", "BACKEND_URL", "\"${config("profins.backendUrl", "PROFINS_BACKEND_URL")}\"")
         buildConfigField("String", "GRAPH_API_VERSION", "\"${config("profins.graphApiVersion", "PROFINS_GRAPH_API_VERSION")}\"")
     }

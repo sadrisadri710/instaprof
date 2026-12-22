@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app.config import Settings, get_settings
-from app.main import app, get_meta_client
+from app.instagram import InstagramClient
+from app.main import app, get_instagram_client, get_meta_client
 from app.meta import MetaClient
 
 SECRET = "test-secret"
@@ -79,7 +80,7 @@ def signed(payload: dict, secret: str = SECRET) -> str:
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok", "configured": True}
+    assert client.get("/health").json() == {"status": "ok", "configured": True, "instagram_configured": False}
 
 
 def test_exchange_returns_long_lived_token(client, graph):
@@ -231,3 +232,98 @@ def test_contact_email_is_shown_and_escaped():
             assert "mailto:destek@profins.example" in c.get("/privacy").text
     finally:
         app.dependency_overrides.clear()
+
+
+IG_SECRET = "ig-secret"
+
+
+class FakeInstagram:
+    """api.instagram.com ve graph.instagram.com token uçlarını taklit eder."""
+
+    def __init__(self):
+        self.requests: list[httpx.Request] = []
+        self.fail = False
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if request.url.host == "api.instagram.com":
+            assert request.url.path == "/oauth/access_token"
+            form = parse_qs(request.content.decode())
+            assert form["client_secret"] == [IG_SECRET]
+            assert form["grant_type"] == ["authorization_code"]
+            assert form["redirect_uri"] == ["https://api.profins.test/auth/instagram/callback"]
+            if self.fail:
+                return httpx.Response(
+                    400, json={"error_type": "OAuthException", "code": 400, "error_message": "Invalid code"}
+                )
+            code = form["code"][0]
+            return httpx.Response(200, json={"data": [{"access_token": f"short-{code}", "user_id": "1784"}]})
+        params = dict(request.url.params)
+        if request.url.path == "/access_token":
+            assert params["grant_type"] == "ig_exchange_token"
+            assert params["client_secret"] == IG_SECRET
+            return httpx.Response(
+                200, json={"access_token": f"long-{params['access_token']}", "token_type": "bearer", "expires_in": 5183944}
+            )
+        assert request.url.path == "/refresh_access_token"
+        assert params["grant_type"] == "ig_refresh_token"
+        return httpx.Response(200, json={"access_token": f"fresh-{params['access_token']}", "expires_in": 5183944})
+
+
+@pytest.fixture
+def ig():
+    return FakeInstagram()
+
+
+@pytest.fixture
+def ig_client(graph, ig):
+    s = settings(instagram_app_id="999", instagram_app_secret=SecretStr(IG_SECRET))
+    http = httpx.AsyncClient(transport=httpx.MockTransport(ig))
+    app.dependency_overrides[get_settings] = lambda: s
+    app.dependency_overrides[get_instagram_client] = lambda: InstagramClient(s, http)
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+
+def test_instagram_exchange_returns_long_lived_token(ig_client, ig):
+    response = ig_client.post("/auth/instagram/exchange", json={"code": "abc#_"})
+    assert response.status_code == 200
+    assert response.json() == {"access_token": "long-short-abc", "token_type": "bearer", "expires_in": 5183944}
+    assert [r.url.host for r in ig.requests] == ["api.instagram.com", "graph.instagram.com"]
+
+
+def test_instagram_invalid_code_is_401(ig_client, ig):
+    ig.fail = True
+    response = ig_client.post("/auth/instagram/exchange", json={"code": "bad"})
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid code"
+
+
+def test_instagram_refresh(ig_client):
+    response = ig_client.post("/auth/instagram/refresh", json={"access_token": "tok"})
+    assert response.status_code == 200
+    assert response.json()["access_token"] == "fresh-tok"
+
+
+def test_instagram_unconfigured_is_503(client):
+    assert client.post("/auth/instagram/exchange", json={"code": "x"}).status_code == 503
+
+
+def test_instagram_callback_strips_fragment_and_redirects(client):
+    response = client.get(
+        "/auth/instagram/callback", params={"code": "abc#_", "state": "s1"}, follow_redirects=False
+    )
+    assert response.status_code == 302
+    location = urlparse(response.headers["location"])
+    assert f"{location.scheme}://{location.netloc}{location.path}" == "profins://auth/callback"
+    assert parse_qs(location.query) == {"state": ["s1"], "code": ["abc"]}
+
+
+def test_data_deletion_accepts_instagram_signature(ig_client):
+    response = ig_client.post(
+        "/meta/data-deletion",
+        data={"signed_request": signed({"algorithm": "HMAC-SHA256", "user_id": "1784", "issued_at": 1}, IG_SECRET)},
+    )
+    assert response.status_code == 200
+    assert "confirmation_code" in response.json()

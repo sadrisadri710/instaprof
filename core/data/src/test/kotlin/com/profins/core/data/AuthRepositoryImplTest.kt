@@ -3,6 +3,8 @@ package com.profins.core.data
 import app.cash.turbine.test
 import com.profins.core.data.auth.AuthRepositoryImpl
 import com.profins.core.data.auth.FacebookLoginUrlBuilder
+import com.profins.core.data.auth.InstagramLoginUrlBuilder
+import com.profins.core.domain.model.LoginProvider
 import com.profins.core.data.auth.StoredSession
 import com.profins.core.domain.model.AuthError
 import com.profins.core.domain.model.AuthRedirect
@@ -39,8 +41,45 @@ class AuthRepositoryImplTest {
         ),
     )
 
+    private val igGraph = FakeGraph()
+
     private fun repo(cfg: AppConfig = config) =
-        AuthRepositoryImpl(cfg, backend, graph, store, FacebookLoginUrlBuilder(cfg), time)
+        AuthRepositoryImpl(cfg, backend, graph, store, FacebookLoginUrlBuilder(cfg), time, igGraph, InstagramLoginUrlBuilder(cfg))
+
+    @Test
+    fun `instagram login is refused without instagram app id`() = runTest {
+        val result = repo().createLoginRequest(LoginProvider.INSTAGRAM)
+        assertEquals(AuthResult.Failure(AuthError.NotConfigured), result)
+    }
+
+    @Test
+    fun `instagram login builds instagram url and stores instagram session`() = runTest {
+        val cfg = config.copy(instagramAppId = "999")
+        val repo = repo(cfg)
+        val request = (repo.createLoginRequest(LoginProvider.INSTAGRAM) as AuthResult.Success).value
+        assertTrue(request.url.startsWith("https://www.instagram.com/oauth/authorize?client_id=999"))
+        assertTrue(request.url.contains("redirect_uri=https%3A%2F%2Fapi.profins.test%2Fauth%2Finstagram%2Fcallback"))
+        assertTrue(request.url.contains("scope=instagram_business_basic"))
+
+        val result = repo.completeLogin(AuthRedirect("abc#_", request.state, null))
+
+        val account = ConnectedAccount("1784ig", "atolye", "Atölye", null, null, LoginProvider.INSTAGRAM)
+        assertEquals(AuthResult.Success(account), result)
+        assertEquals(listOf("abc"), backend.instagramExchanges)
+        assertEquals(0, backend.exchangeCalls)
+        assertEquals("Bearer ig-long-abc", igGraph.lastAuthorization)
+        assertNull(graph.lastAuthorization) // Facebook Graph'a hiç gidilmedi
+        assertEquals("ig-long-abc", store.state.value?.token?.accessToken)
+    }
+
+    @Test
+    fun `instagram session refreshes through instagram endpoint`() = runTest {
+        val account = ConnectedAccount("1784ig", "atolye", null, null, null, LoginProvider.INSTAGRAM)
+        store.save(StoredSession(AuthToken("old", time.now + 3L * 86_400), account))
+        repo().refreshTokenIfNeeded()
+        assertEquals(1, backend.instagramRefreshes)
+        assertEquals("ig-fresh-old", store.state.value?.token?.accessToken)
+    }
 
     private suspend fun AuthRepositoryImpl.startState(): String =
         (createLoginRequest() as AuthResult.Success).value.state

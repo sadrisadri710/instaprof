@@ -11,4 +11,9 @@
     <string name="import_nothing_new">Already saved, nothing new to add</string>
     <string name="import_failed">Couldn\'t save the shared files</string>
     <string name="import_permission_needed">Allow storage access to save shared files</string>
+    <string name="connect_choose_title">How do you want to connect?</string>
+    <string name="connect_choose_facebook_body">Facebook: for an account linked to a Facebook Page. Archive your own account and search and follow other business and creator accounts.</string>
+    <string name="connect_choose_instagram_body">Instagram: no Facebook Page needed. Archives only your own account; searching other accounts is not available.</string>
+    <string name="connect_choose_facebook">Facebook</string>
+    <string name="connect_choose_instagram">Instagram</string>
 </resources>

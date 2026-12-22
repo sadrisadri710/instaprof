@@ -6,6 +6,7 @@ name: Release
 #   PROFINS_KEYSTORE_PASSWORD, PROFINS_KEY_ALIAS, PROFINS_KEY_PASSWORD
 #   PROFINS_META_APP_ID       Meta uygulama kimliği (herkese açık)
 #   PROFINS_BACKEND_URL       token servisinin HTTPS adresi, sonda / ile
+#   PROFINS_INSTAGRAM_APP_ID  (isteğe bağlı) Instagram ile giriş için Instagram App ID
 on:
   push:
     tags: ['v*']
@@ -51,6 +52,7 @@ jobs:
           PROFINS_KEY_PASSWORD: ${{ secrets.PROFINS_KEY_PASSWORD }}
           PROFINS_META_APP_ID: ${{ secrets.PROFINS_META_APP_ID }}
           PROFINS_BACKEND_URL: ${{ secrets.PROFINS_BACKEND_URL }}
+          PROFINS_INSTAGRAM_APP_ID: ${{ secrets.PROFINS_INSTAGRAM_APP_ID }}
         run: ./gradlew testDebugUnitTest :core:domain:test lintRelease bundleRelease assembleRelease --stacktrace
       - name: Anahtarı sil
         if: always()

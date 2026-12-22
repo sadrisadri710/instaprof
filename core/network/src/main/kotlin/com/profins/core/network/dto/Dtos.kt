@@ -33,3 +33,13 @@ data class InstagramAccountDto(
     val name: String? = null,
     @SerialName("profile_picture_url") val profilePictureUrl: String? = null,
 )
+
+/** graph.instagram.com/me: user_id, profesyonel hesabın Instagram kimliğidir (id uygulamaya özeldir). */
+@Serializable
+data class InstagramMeDto(
+    val id: String? = null,
+    @SerialName("user_id") val userId: String? = null,
+    val username: String? = null,
+    val name: String? = null,
+    @SerialName("profile_picture_url") val profilePictureUrl: String? = null,
+)

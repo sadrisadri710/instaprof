@@ -60,6 +60,13 @@ object NetworkModule {
     fun provideGraphApi(config: AppConfig, client: OkHttpClient, json: Json): GraphApi =
         retrofit(config.graphVersionedBaseUrl, client, json).create(GraphApi::class.java)
 
+    /** graph.instagram.com: Instagram girişiyle alınan token'lar yalnızca bu sunucuda geçerli. */
+    @Provides
+    @Singleton
+    @InstagramGraph
+    fun provideInstagramGraphApi(config: AppConfig, client: OkHttpClient, json: Json): GraphApi =
+        retrofit(config.instagramGraphVersionedBaseUrl, client, json).create(GraphApi::class.java)
+
     fun retrofit(baseUrl: String, client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
         .baseUrl(baseUrl)
         .client(client)

@@ -3,6 +3,7 @@ package com.profins.core.network
 import com.profins.core.network.dto.BusinessDiscoveryResponse
 import com.profins.core.network.dto.IgMediaListDto
 import com.profins.core.network.dto.IgProfileDto
+import com.profins.core.network.dto.InstagramMeDto
 import com.profins.core.network.dto.PagesResponse
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -50,8 +51,16 @@ interface GraphApi {
         @Query("fields") fields: String,
     ): BusinessDiscoveryResponse
 
+    /** Instagram girişi: token'ın sahibi olan hesap (graph.instagram.com/me). */
+    @GET("me")
+    suspend fun instagramMe(
+        @Header("Authorization") authorization: String,
+        @Query("fields") fields: String = INSTAGRAM_ME_FIELDS,
+    ): InstagramMeDto
+
     companion object {
         const val PAGE_SIZE = 24
+        const val INSTAGRAM_ME_FIELDS = "user_id,username,name,profile_picture_url"
         const val PAGE_FIELDS = "id,name,instagram_business_account{id,username,name,profile_picture_url}"
         const val PROFILE_BASE_FIELDS =
             "id,username,name,biography,website,profile_picture_url,followers_count,follows_count,media_count"

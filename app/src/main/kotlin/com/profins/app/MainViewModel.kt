@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.profins.core.domain.model.AuthResult
 import com.profins.core.domain.model.LoginProgress
+import com.profins.core.domain.model.LoginProvider
 import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.model.UserPreferences
 import com.profins.core.domain.model.ImportResult
@@ -57,9 +58,9 @@ class MainViewModel @Inject constructor(
     }
 
     /** Ana sayfa veya ayarlardan "Bağlan". */
-    fun connect() {
+    fun connect(provider: LoginProvider = LoginProvider.FACEBOOK) {
         viewModelScope.launch {
-            val result = startLogin()
+            val result = startLogin(provider)
             if (result is AuthResult.Success) loginUrls.send(result.value.url)
         }
     }

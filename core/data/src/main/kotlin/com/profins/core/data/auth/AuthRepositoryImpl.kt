@@ -7,12 +7,14 @@ import com.profins.core.domain.model.AuthResult
 import com.profins.core.domain.model.AuthToken
 import com.profins.core.domain.model.ConnectedAccount
 import com.profins.core.domain.model.LoginProgress
+import com.profins.core.domain.model.LoginProvider
 import com.profins.core.domain.model.LoginRequest
 import com.profins.core.domain.model.SessionState
 import com.profins.core.domain.repository.AuthRepository
 import com.profins.core.network.AppConfig
 import com.profins.core.network.GraphApi
 import com.profins.core.network.ProfinsBackendApi
+import com.profins.core.network.di.InstagramGraph
 import com.profins.core.network.dto.ExchangeCodeBody
 import com.profins.core.network.dto.RefreshTokenBody
 import com.profins.core.network.dto.TokenDto
@@ -39,6 +41,8 @@ class AuthRepositoryImpl @Inject constructor(
     private val store: SessionStore,
     private val urlBuilder: FacebookLoginUrlBuilder,
     private val time: TimeSource,
+    @InstagramGraph private val instagramGraph: GraphApi,
+    private val instagramUrlBuilder: InstagramLoginUrlBuilder,
 ) : AuthRepository {
 
     private val progress = MutableStateFlow<LoginProgress>(LoginProgress.Idle)
@@ -55,12 +59,20 @@ class AuthRepositoryImpl @Inject constructor(
         .onStart { emit(SessionState.Loading) }
         .distinctUntilChanged()
 
-    override suspend fun createLoginRequest(): AuthResult<LoginRequest> {
-        if (!config.isConfigured) return fail(AuthError.NotConfigured)
+    override suspend fun createLoginRequest(provider: LoginProvider): AuthResult<LoginRequest> {
+        val configured = when (provider) {
+            LoginProvider.FACEBOOK -> config.isConfigured
+            LoginProvider.INSTAGRAM -> config.isInstagramConfigured
+        }
+        if (!configured) return fail(AuthError.NotConfigured)
         val state = FacebookLoginUrlBuilder.newState()
-        store.savePendingLogin(PendingLogin(state, time.nowEpochSeconds()))
+        store.savePendingLogin(PendingLogin(state, time.nowEpochSeconds(), provider))
         progress.value = LoginProgress.Idle
-        return AuthResult.Success(LoginRequest(urlBuilder.build(state), state))
+        val url = when (provider) {
+            LoginProvider.FACEBOOK -> urlBuilder.build(state)
+            LoginProvider.INSTAGRAM -> instagramUrlBuilder.build(state)
+        }
+        return AuthResult.Success(LoginRequest(url, state))
     }
 
     override suspend fun completeLogin(redirect: AuthRedirect): AuthResult<ConnectedAccount> {
@@ -79,8 +91,19 @@ class AuthRepositoryImpl @Inject constructor(
         val code = redirect.code?.takeIf { it.isNotBlank() } ?: return fail(AuthError.InvalidCode)
 
         return try {
-            val token = backend.exchangeCode(ExchangeCodeBody(code)).toDomain()
-            val account = findInstagramAccount(token) ?: return fail(AuthError.NoProfessionalAccount)
+            val account: ConnectedAccount
+            val token: AuthToken
+            when (pending.provider) {
+                LoginProvider.FACEBOOK -> {
+                    token = backend.exchangeCode(ExchangeCodeBody(code)).toDomain()
+                    account = findInstagramAccount(token) ?: return fail(AuthError.NoProfessionalAccount)
+                }
+                LoginProvider.INSTAGRAM -> {
+                    // Instagram, yönlendirmede kodun sonuna "#_" ekleyebilir.
+                    token = backend.exchangeInstagramCode(ExchangeCodeBody(code.removeSuffix("#_"))).toDomain()
+                    account = instagramAccount(token) ?: return fail(AuthError.NoProfessionalAccount)
+                }
+            }
             store.save(StoredSession(token, account))
             progress.value = LoginProgress.Idle
             AuthResult.Success(account)
@@ -101,7 +124,11 @@ class AuthRepositoryImpl @Inject constructor(
         }
         if (!stored.token.needsRefresh(now)) return
         try {
-            val fresh = backend.refreshToken(RefreshTokenBody(stored.token.accessToken)).toDomain()
+            val body = RefreshTokenBody(stored.token.accessToken)
+            val fresh = when (stored.account.provider) {
+                LoginProvider.FACEBOOK -> backend.refreshToken(body)
+                LoginProvider.INSTAGRAM -> backend.refreshInstagramToken(body)
+            }.toDomain()
             store.save(stored.copy(token = fresh))
         } catch (e: HttpException) {
             if (e.code() == 401) store.clear() // Meta token'ı geçersiz saydı (şifre değişti, izin kaldırıldı)
@@ -129,6 +156,19 @@ class AuthRepositoryImpl @Inject constructor(
             name = ig.name,
             profilePictureUrl = ig.profilePictureUrl,
             facebookPageName = page.name,
+        )
+    }
+
+    private suspend fun instagramAccount(token: AuthToken): ConnectedAccount? {
+        val me = instagramGraph.instagramMe(GraphApi.bearer(token.accessToken))
+        val username = me.username ?: return null
+        return ConnectedAccount(
+            instagramUserId = me.userId ?: me.id ?: return null,
+            username = username,
+            name = me.name,
+            profilePictureUrl = me.profilePictureUrl,
+            facebookPageName = null,
+            provider = LoginProvider.INSTAGRAM,
         )
     }
 

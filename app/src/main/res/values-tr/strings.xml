@@ -10,4 +10,9 @@
     <string name="import_nothing_new">Bunlar zaten kayıtlı, yeni dosya yok</string>
     <string name="import_failed">Paylaşılan dosyalar kaydedilemedi</string>
     <string name="import_permission_needed">Paylaşılan dosyaları kaydetmek için depolama iznini ver</string>
+    <string name="connect_choose_title">Nasıl bağlanmak istersin?</string>
+    <string name="connect_choose_facebook_body">Facebook: Facebook Sayfasına bağlı hesaplar için. Kendi arşivin, ayrıca başka işletme ve içerik üreticisi hesaplarını arama ve takip.</string>
+    <string name="connect_choose_instagram_body">Instagram: Facebook Sayfası gerekmez. Yalnızca kendi hesabının arşivi; başka hesapları arama yapılamaz.</string>
+    <string name="connect_choose_facebook">Facebook</string>
+    <string name="connect_choose_instagram">Instagram</string>
 </resources>
