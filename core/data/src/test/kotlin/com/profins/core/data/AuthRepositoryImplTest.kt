@@ -50,6 +50,8 @@ class AuthRepositoryImplTest {
     fun `instagram login is refused without instagram app id`() = runTest {
         val result = repo().createLoginRequest(LoginProvider.INSTAGRAM)
         assertEquals(AuthResult.Failure(AuthError.NotConfigured), result)
+        assertEquals(false, repo().isProviderAvailable(LoginProvider.INSTAGRAM))
+        assertEquals(true, repo(config.copy(instagramAppId = "999")).isProviderAvailable(LoginProvider.INSTAGRAM))
     }
 
     @Test
