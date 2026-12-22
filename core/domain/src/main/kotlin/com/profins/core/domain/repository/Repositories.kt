@@ -31,6 +31,9 @@ interface AuthRepository {
     /** Yeni bir giriş başlatır. Meta yapılandırılmamışsa [AuthResult.Failure] döner. */
     suspend fun createLoginRequest(provider: LoginProvider = LoginProvider.FACEBOOK): AuthResult<LoginRequest>
 
+    /** Bu sürümde giriş yolu yapılandırılmış mı (ör. Instagram App ID verilmemişse Instagram girişi gizlenir). */
+    fun isProviderAvailable(provider: LoginProvider): Boolean = provider == LoginProvider.FACEBOOK
+
     suspend fun completeLogin(redirect: AuthRedirect): AuthResult<ConnectedAccount>
 
     /** Token'ın süresi yaklaşıyorsa yeniler; süresi dolmuşsa oturumu kapatır. */

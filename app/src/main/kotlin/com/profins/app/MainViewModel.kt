@@ -57,6 +57,9 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { auth.refreshTokenIfNeeded() }
     }
 
+    /** Instagram girişi yapılandırılmadıysa "Bağlan" seçim penceresi açmadan Facebook'u başlatır. */
+    val instagramAvailable: Boolean = auth.isProviderAvailable(LoginProvider.INSTAGRAM)
+
     /** Ana sayfa veya ayarlardan "Bağlan". */
     fun connect(provider: LoginProvider = LoginProvider.FACEBOOK) {
         viewModelScope.launch {

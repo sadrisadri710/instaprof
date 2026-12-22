@@ -30,6 +30,8 @@ class OnboardingViewModel @Inject constructor(
 
     val loginProgress: StateFlow<LoginProgress> = auth.loginProgress
 
+    val instagramAvailable: Boolean = auth.isProviderAvailable(LoginProvider.INSTAGRAM)
+
     private val events = Channel<OnboardingEvent>(Channel.BUFFERED)
     val eventFlow: Flow<OnboardingEvent> = events.receiveAsFlow()
 

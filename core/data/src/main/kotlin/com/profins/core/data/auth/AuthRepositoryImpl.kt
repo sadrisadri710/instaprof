@@ -59,6 +59,11 @@ class AuthRepositoryImpl @Inject constructor(
         .onStart { emit(SessionState.Loading) }
         .distinctUntilChanged()
 
+    override fun isProviderAvailable(provider: LoginProvider): Boolean = when (provider) {
+        LoginProvider.FACEBOOK -> true
+        LoginProvider.INSTAGRAM -> config.isInstagramConfigured
+    }
+
     override suspend fun createLoginRequest(provider: LoginProvider): AuthResult<LoginRequest> {
         val configured = when (provider) {
             LoginProvider.FACEBOOK -> config.isConfigured

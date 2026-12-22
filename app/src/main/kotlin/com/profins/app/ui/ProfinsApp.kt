@@ -89,7 +89,9 @@ fun ProfinsApp(state: MainUiState.Ready, viewModel: MainViewModel, appVersion: S
             var chooseProvider by rememberSaveable { mutableStateOf(false) }
             MainScaffold(
                 appVersion = appVersion,
-                onConnect = { chooseProvider = true },
+                onConnect = {
+                    if (viewModel.instagramAvailable) chooseProvider = true else viewModel.connect(LoginProvider.FACEBOOK)
+                },
                 onConnectFacebook = { viewModel.connect(LoginProvider.FACEBOOK) },
                 pendingProfile = pendingProfile,
                 onPendingProfileConsumed = viewModel::consumePendingProfile,

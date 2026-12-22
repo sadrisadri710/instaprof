@@ -26,4 +26,5 @@
     <string name="auth_error_no_pro_step2">2. Choose Creator or Business.</string>
     <string name="auth_error_no_pro_step3">3. Link the account to a Facebook Page (Accounts Center), then connect again.</string>
     <string name="onboarding_browser_missing">No browser found to open Meta\'s sign-in page.</string>
+    <string name="onboarding_requirement_facebook">Requires an Instagram business or creator account linked to a Facebook Page.</string>
 </resources>

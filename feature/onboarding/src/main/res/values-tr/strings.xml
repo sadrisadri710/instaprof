@@ -26,4 +26,5 @@
     <string name="auth_error_no_pro_step2">2. İçerik üreticisi veya İşletme\'yi seç.</string>
     <string name="auth_error_no_pro_step3">3. Hesabı bir Facebook Sayfasına bağla (Hesaplar Merkezi), sonra tekrar bağlan.</string>
     <string name="onboarding_browser_missing">Meta giriş sayfasını açacak bir tarayıcı bulunamadı.</string>
+    <string name="onboarding_requirement_facebook">Bir Facebook Sayfasına bağlı Instagram İşletme veya İçerik Üreticisi hesabı gerekir.</string>
 </resources>

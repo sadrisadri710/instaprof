@@ -85,6 +85,7 @@ fun OnboardingEntry(viewModel: OnboardingViewModel = hiltViewModel()) {
         progress = progress,
         onConnect = viewModel::onConnectClick,
         onSkip = viewModel::onSkipClick,
+        instagramAvailable = viewModel.instagramAvailable,
         onDismissError = viewModel::onErrorDismissed,
     )
 }
@@ -96,6 +97,7 @@ fun OnboardingScreen(
     onConnect: (LoginProvider) -> Unit,
     onSkip: () -> Unit,
     onDismissError: () -> Unit,
+    instagramAvailable: Boolean = true,
 ) {
     val pagerState = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
@@ -129,15 +131,17 @@ fun OnboardingScreen(
                     loading = loading,
                     modifier = Modifier.fillMaxWidth().testTag("connect"),
                 )
-                Spacer(Modifier.height(Spacing.sm))
-                ProfinsSecondaryButton(
-                    text = stringResource(R.string.onboarding_connect_instagram),
-                    onClick = { if (!loading) onConnect(LoginProvider.INSTAGRAM) },
-                    modifier = Modifier.fillMaxWidth().testTag("connect_instagram"),
-                )
+                if (instagramAvailable) {
+                    Spacer(Modifier.height(Spacing.sm))
+                    ProfinsSecondaryButton(
+                        text = stringResource(R.string.onboarding_connect_instagram),
+                        onClick = { if (!loading) onConnect(LoginProvider.INSTAGRAM) },
+                        modifier = Modifier.fillMaxWidth().testTag("connect_instagram"),
+                    )
+                }
                 Spacer(Modifier.height(Spacing.sm))
                 Text(
-                    stringResource(R.string.onboarding_requirement),
+                    stringResource(if (instagramAvailable) R.string.onboarding_requirement else R.string.onboarding_requirement_facebook),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
