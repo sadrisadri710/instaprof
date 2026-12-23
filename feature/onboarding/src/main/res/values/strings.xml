@@ -19,6 +19,7 @@
     <string name="auth_error_state">The sign-in link expired or didn\'t match. Please start again.</string>
     <string name="auth_error_invalid_code">Meta didn\'t accept the sign-in. Please try again.</string>
     <string name="auth_error_network">No internet connection. Check your connection and try again.</string>
+    <string name="auth_error_detail">Details: %1$s</string>
     <string name="auth_error_unknown">Something went wrong. Please try again.</string>
     <string name="auth_error_no_pro_title">No professional Instagram account found</string>
     <string name="auth_error_no_pro_body">Profins works with Instagram Business or Creator accounts linked to a Facebook Page. Switching is free:</string>

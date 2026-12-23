@@ -51,6 +51,7 @@ class FakeBackend : ProfinsBackendApi {
 
 class FakeGraph(var response: PagesResponse = PagesResponse()) : GraphApi {
     var lastAuthorization: String? = null
+    var failure: Exception? = null
     var profileResult: suspend (String) -> IgProfileDto = { IgProfileDto(id = it, username = "me") }
     var mediaResult: suspend (String?) -> IgMediaListDto = { IgMediaListDto() }
     var storiesResult: suspend () -> IgMediaListDto = { IgMediaListDto() }
@@ -61,6 +62,7 @@ class FakeGraph(var response: PagesResponse = PagesResponse()) : GraphApi {
 
     override suspend fun pagesWithInstagramAccounts(authorization: String, fields: String): PagesResponse {
         lastAuthorization = authorization
+        failure?.let { throw it }
         return response
     }
     override suspend fun profile(igUserId: String, authorization: String, fields: String): IgProfileDto {

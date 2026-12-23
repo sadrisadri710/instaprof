@@ -19,6 +19,7 @@
     <string name="auth_error_state">Giriş bağlantısının süresi doldu veya eşleşmedi. Lütfen yeniden başla.</string>
     <string name="auth_error_invalid_code">Meta girişi kabul etmedi. Lütfen tekrar dene.</string>
     <string name="auth_error_network">İnternet bağlantısı yok. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="auth_error_detail">Ayrıntı: %1$s</string>
     <string name="auth_error_unknown">Bir şeyler ters gitti. Lütfen tekrar dene.</string>
     <string name="auth_error_no_pro_title">Profesyonel Instagram hesabı bulunamadı</string>
     <string name="auth_error_no_pro_body">Profins, bir Facebook Sayfasına bağlı Instagram İşletme veya İçerik Üreticisi hesaplarıyla çalışır. Geçiş ücretsizdir:</string>

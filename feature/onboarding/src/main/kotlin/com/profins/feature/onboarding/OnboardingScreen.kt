@@ -219,6 +219,15 @@ fun AuthErrorDialog(error: AuthError, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(stringResource(error.messageRes()))
+                // Hata ayrıntısı (ör. "HTTP 502"): kullanıcı ekran görüntüsüyle bildirebilsin diye gösterilir.
+                if (error is AuthError.Unknown && !error.message.isNullOrBlank()) {
+                    Text(
+                        stringResource(R.string.auth_error_detail, error.message.orEmpty().take(200)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("authErrorDetail"),
+                    )
+                }
                 AnimatedVisibility(isNoPro) {
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         Text(stringResource(R.string.auth_error_no_pro_step1))

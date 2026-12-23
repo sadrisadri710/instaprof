@@ -1,5 +1,6 @@
 package com.profins.core.data.auth
 
+import android.util.Log
 import com.profins.core.data.TimeSource
 import com.profins.core.domain.model.AuthError
 import com.profins.core.domain.model.AuthRedirect
@@ -91,21 +92,25 @@ class AuthRepositoryImpl @Inject constructor(
         if (!stateValid) return fail(AuthError.StateMismatch)
 
         redirect.error?.let { error ->
-            return fail(if (error in CANCEL_ERRORS) AuthError.Cancelled else AuthError.Unknown(error))
+            return fail(if (error in CANCEL_ERRORS) AuthError.Cancelled else AuthError.Unknown("meta: $error"))
         }
         val code = redirect.code?.takeIf { it.isNotBlank() } ?: return fail(AuthError.InvalidCode)
 
+        // Hangi adımda hata çıktığı, ayrıntı metnine eklenir ("token", "hesap").
+        var stage = "token"
         return try {
             val account: ConnectedAccount
             val token: AuthToken
             when (pending.provider) {
                 LoginProvider.FACEBOOK -> {
                     token = backend.exchangeCode(ExchangeCodeBody(code)).toDomain()
+                    stage = "hesap"
                     account = findInstagramAccount(token) ?: return fail(AuthError.NoProfessionalAccount)
                 }
                 LoginProvider.INSTAGRAM -> {
                     // Instagram, yönlendirmede kodun sonuna "#_" ekleyebilir.
                     token = backend.exchangeInstagramCode(ExchangeCodeBody(code.removeSuffix("#_"))).toDomain()
+                    stage = "hesap"
                     account = instagramAccount(token) ?: return fail(AuthError.NoProfessionalAccount)
                 }
             }
@@ -116,7 +121,8 @@ class AuthRepositoryImpl @Inject constructor(
             progress.value = LoginProgress.Idle
             throw e
         } catch (e: Exception) {
-            fail(mapError(e))
+            Log.w(TAG, "Giriş $stage adımında başarısız", e)
+            fail(mapError(e, stage))
         }
     }
 
@@ -187,20 +193,27 @@ class AuthRepositoryImpl @Inject constructor(
         return AuthResult.Failure(error)
     }
 
-    private fun mapError(e: Exception): AuthError = when (e) {
-        is HttpException -> when (e.code()) {
-            400, 401 -> AuthError.InvalidCode
-            503 -> AuthError.NotConfigured
-            else -> AuthError.Unknown("HTTP ${e.code()}")
-        }
-        is IOException -> AuthError.Network
-        else -> AuthError.Unknown(e.message)
+    private fun mapError(e: Exception, stage: String): AuthError = when {
+        // 400/401/503 yalnızca kendi sunucumuzdan (token adımı) gelirse bu anlamlara sahiptir.
+        e is HttpException && stage == "token" && e.code() in setOf(400, 401) -> AuthError.InvalidCode
+        e is HttpException && stage == "token" && e.code() == 503 -> AuthError.NotConfigured
+        e is HttpException -> AuthError.Unknown("$stage: HTTP ${e.code()} ${metaErrorMessage(e).orEmpty()}".trim())
+        e is IOException -> AuthError.Network
+        else -> AuthError.Unknown("$stage: ${e::class.java.simpleName}: ${e.message.orEmpty()}".take(200))
+    }
+
+    /** Meta/sunucu hata gövdesindeki kısa açıklamayı okur; token içermez. */
+    private fun metaErrorMessage(e: HttpException): String? = try {
+        e.response()?.errorBody()?.string()?.take(160)
+    } catch (_: IOException) {
+        null
     }
 
     private fun constantTimeEquals(a: String, b: String) =
         MessageDigest.isEqual(a.encodeToByteArray(), b.encodeToByteArray())
 
     companion object {
+        private const val TAG = "ProfinsAuth"
         const val STATE_TTL_SECONDS = 10L * 60
         private val CANCEL_ERRORS = setOf("user_denied", "access_denied")
     }

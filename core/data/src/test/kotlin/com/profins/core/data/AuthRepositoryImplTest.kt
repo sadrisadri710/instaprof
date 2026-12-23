@@ -1,5 +1,7 @@
 package com.profins.core.data
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import app.cash.turbine.test
 import com.profins.core.data.auth.AuthRepositoryImpl
 import com.profins.core.data.auth.FacebookLoginUrlBuilder
@@ -27,6 +29,7 @@ import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
 
+@RunWith(RobolectricTestRunner::class)
 class AuthRepositoryImplTest {
     private val config = AppConfig("123", "https://api.profins.test/", "v27.0")
     private val time = FakeTime()
@@ -159,6 +162,16 @@ class AuthRepositoryImplTest {
 
         backend.exchange = { throw HttpException(Response.error<Any>(503, "".toResponseBody())) }
         assertEquals(AuthResult.Failure(AuthError.NotConfigured), repo.completeLogin(AuthRedirect("c", repo.startState(), null)))
+    }
+
+    @Test
+    fun `graph errors after token exchange carry stage and meta detail`() = runTest {
+        val repo = repo()
+        graph.failure = HttpException(Response.error<Any>(400, """{"error":{"message":"Missing permission"}}""".toResponseBody()))
+        val result = repo.completeLogin(AuthRedirect("c", repo.startState(), null))
+        val error = (result as AuthResult.Failure).error as AuthError.Unknown
+        assertTrue(error.message!!.startsWith("hesap: HTTP 400"))
+        assertTrue(error.message!!.contains("Missing permission"))
     }
 
     private fun session(expiresAt: Long?) = StoredSession(
