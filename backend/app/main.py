@@ -143,6 +143,10 @@ async def health(settings: Annotated[Settings, Depends(get_settings)]) -> dict:
     return {
         "status": "ok",
         "configured": settings.is_configured,
+        # Kurulum hatalarını ayıklamak için: App ID herkese açıktır; anahtarın yalnızca uzunluğu
+        # gösterilir (Meta App Secret 32 karakterdir), değeri asla gösterilmez.
+        "meta_app_id": settings.meta_app_id,
+        "meta_app_secret_length": len(settings.meta_app_secret.get_secret_value()),
         "instagram_configured": settings.is_instagram_configured,
     }
 

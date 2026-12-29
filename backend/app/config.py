@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     instagram_app_secret: SecretStr = Field(default=SecretStr(""), description="Instagram App Secret (gizli)")
     instagram_api_base_url: str = Field(default="https://api.instagram.com")
     instagram_graph_base_url: str = Field(default="https://graph.instagram.com")
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        # Panelden kopyalanan değerlerde baştaki/sondaki boşluk veya satır sonu Meta'da
+        # "Error validating client secret" hatasına yol açar.
+        return value.strip() if isinstance(value, str) else value
 
     @property
     def instagram_redirect_uri(self) -> str:

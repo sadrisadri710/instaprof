@@ -80,7 +80,14 @@ def signed(payload: dict, secret: str = SECRET) -> str:
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok", "configured": True, "instagram_configured": False}
+    assert client.get("/health").json() == {
+        "status": "ok",
+        "configured": True,
+        "meta_app_id": "123",
+        "meta_app_secret_length": len(SECRET),
+        "instagram_configured": False,
+    }
+    assert SECRET not in client.get("/health").text
 
 
 def test_exchange_returns_long_lived_token(client, graph):
